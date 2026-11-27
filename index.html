@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.indigo.min.css">
+    <script src="https://kit.fontawesome.com/ec17ef2ab0.js" crossorigin="anonymous"></script>
+    <title>Document</title>
+</head>
+<body>
+    <header class="container">
+        <h1>To do list</h1>
+        <p>Organize your tasks and by productive.</p>
+    </header>
+
+    <main class="container">
+        
+        <section class="grid" id="overview">
+            <div>
+                <strong>00</strong>
+                <small>Tasks</small>
+            </div>
+            <div>
+                <strong>00</strong>
+                <small>To do</small>
+            </div>
+            <div>
+                <strong>00</strong>
+                <small>Done</small>
+            </div>
+        </section>
+        
+        <form>
+            <fieldset role="group" aria-label="add new task">
+                <input
+                    type="text" 
+                    name="new-task" 
+                    placeholder="Add new task" 
+                    aria-label="Add new task"
+                    required
+                >
+                <button type="submit">Add</button>
+            </fieldset>
+        </form>
+        
+        <form>
+            <fieldset aria-label="Filters">
+                <input type="radio" name="filter" id="all" checked>
+                <label for="all">All</label>
+                
+                <input type="radio" name="filter" id="to-do">
+                <label for="all">To do</label>
+
+                <input type="radio" name="filter" id="done">
+                <label for="all">Done</label>
+            </fieldset>
+        </form>
+        
+        <form>
+            <fieldset role="group">
+                <input type="checkbox" id="task-description">
+                <label for="task-description">Task description</label>
+                <button class="outline">Edit</button>
+                <button class="outline" >
+                    <i class="fa-regular fa-pen-to-square"></i>
+                    Delete
+                </button>
+
+                
+            </fieldset>
+        </form>
+        
+    </main>
+
+    <footer class="container">
+        Made by <a href="https://github.com/sabrigs">Sabrina Silva</a>
+    </footer>
+
+</body>
+</html>
