@@ -6,6 +6,29 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.indigo.min.css">
     <script src="https://kit.fontawesome.com/ec17ef2ab0.js" crossorigin="anonymous"></script>
     <title>Document</title>
+    <style>
+        .task-line {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #task-list {
+            border: 1px solid var(--pico-muted-border-color);
+            border-radius: var(--pico-border-radius);
+            padding: 16px;
+            background-color: var(--pico-background-color);
+        }
+
+        .done {
+            color: grey;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
 </head>
 <body>
     <header class="container">
@@ -30,16 +53,18 @@
             </div>
         </section>
         
-        <form>
+        <form id="addNewTask">
             <fieldset role="group" aria-label="add new task">
                 <input
                     type="text" 
                     name="new-task" 
+                    id="input-task"
                     placeholder="Add new task" 
                     aria-label="Add new task"
+                    value="Cortar o cabelo com o Zé"
                     required
                 >
-                <button type="submit">Add</button>
+                <button type="submit" id="addTask">Add</button>
             </fieldset>
         </form>
         
@@ -49,26 +74,25 @@
                 <label for="all">All</label>
                 
                 <input type="radio" name="filter" id="to-do">
-                <label for="all">To do</label>
+                <label for="to-do">To do</label>
 
                 <input type="radio" name="filter" id="done">
-                <label for="all">Done</label>
+                <label for="done">Done</label>
             </fieldset>
         </form>
         
-        <form>
-            <fieldset role="group">
-                <input type="checkbox" id="task-description">
-                <label for="task-description">Task description</label>
-                <button class="outline">Edit</button>
-                <button class="outline" >
-                    <i class="fa-regular fa-pen-to-square"></i>
-                    Delete
-                </button>
+        <section id="task-list">
 
+            <div id="empty-state" class="">
+                <strong>No task yet</strong>
+                <p>Add your first task to start.</p>
+            </div>
+            
+            <div class="task-line">
                 
-            </fieldset>
-        </form>
+            </div>
+           
+        </section>
         
     </main>
 
@@ -76,5 +100,6 @@
         Made by <a href="https://github.com/sabrigs">Sabrina Silva</a>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 </html>
