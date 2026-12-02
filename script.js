@@ -79,7 +79,7 @@ function getTaskDescription() {
     return input.value;
 }
 
-// Criar nova tarefa
+// Criar nova tarefa no array de tarefas
 function createTask() {
     const description = getTaskDescription();
     const newTask = new Task(description);
@@ -87,60 +87,68 @@ function createTask() {
     return newTask;
 }
 
-// Mostrar tarefa na lista
-function addTask(event) {
-    event.preventDefault();
-
-    const newTask = createTask();
-    
+// Mostrar nova tarefa na UI
+function showTask(obj) {
+    const newTask = obj;
     const list = document.querySelector("#task-list");
     
-    // Linha da tarefa
+    // Adiciona nova linha na lista
     const item = document.createElement("div");
     item.classList.add("task-line")
+    item.id = `item-${newTask.id}`;
     
     // Wrapper
     const wrapperLeft = document.createElement("div");
+    wrapperLeft.classList.add("wrapperLeft")
     
         //Checkbox
         const input = document.createElement("input");
         input.type = "checkbox";
-        input.id = `task-${newTask.id}`;
+        input.id = `${newTask.id}`;
             
         //Label
         const label = document.createElement("label");
-        label.htmlFor = `task-${newTask.id}`;
+        label.htmlFor = `label-${newTask.id}`;
         label.textContent = newTask.description;
                 
     // Wrapper
     const wrapperRight = document.createElement("div");
+    wrapperRight.classList.add("wrapperRight")
     
         const edit = document.createElement("button");
-        edit.classList.add("outline");
+        edit.classList.add("outline")
         edit.ariaLabel = "edit";
+        edit.id = `edit-${newTask.id}`
 
         const editIcon = document.createElement("i");
         editIcon.classList.add("fa-regular");
         editIcon.classList.add("fa-pen-to-square");
+        
+        edit.appendChild(editIcon);
 
         const del = document.createElement("button");
-        del.classList.add("outline");
+        del.classList.add("outline")
         del.ariaLabel = "delete";
+        del.id = `del-${newTask.id}`
 
         const delIcon = document.createElement("i");
         delIcon.classList.add("fa-regular");
         delIcon.classList.add("fa-trash-can");
 
-        edit.appendChild(editIcon);
         del.appendChild(delIcon);
     
     wrapperLeft.append(input, label); 
     wrapperRight.append(edit, del); 
-    item.appendChild(wrapperLeft);
-    item.appendChild(wrapperRight)
-    list.appendChild(item);
+    item.append(wrapperLeft, wrapperRight);
+    list.append(item);
+}
 
-    checkQuantity(taskList);
+
+// Cria e adiciona tarefa na lista 
+function createShowTask(){
+    const newTask = createTask();
+    showTask(newTask);
+    updateOverview();
 }
 
 function showEmptyState() {
