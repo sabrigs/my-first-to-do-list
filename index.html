@@ -16,6 +16,8 @@
             flex-direction: row;
             justify-content: space-between;
             align-items: center;
+            padding-bottom: 16px;
+            gap: 32px;
         }
 
         #task-list {
@@ -23,6 +25,31 @@
             border-radius: var(--pico-border-radius);
             padding: 16px;
             background-color: var(--pico-background-color);
+padding: 16px;
+            text-align: center;
+        }
+
+        #empty-state p {
+            margin: 0;
+            padding: 0;
+        }
+
+        .wrapperLeft {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            text-align: left;
+        }
+
+        .wrapperLeft input {
+            min-width: 1.25em;
+            min-height: 1.25em;
+        }
+
+        .wrapperRight {
+            min-width: 60px;
+            display: flex;
+            justify-content: flex-end;
         }
 
         .done {
