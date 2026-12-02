@@ -183,21 +183,60 @@ function removeFromList(item) {
     taskItem.remove();
 }
 
-function checkQuantity(array) {
-    if (array.length === 0){
-        showEmptyState();
-    } else {
-        hideEmptyState();
-    }
-}
 
-// Concluir tarefa
+// INICIALIZAÇÃO
 
-// Deletar tarefa
+// Carrega as tarefas do histórico
+printArray(taskList);
 
-// Editar tarefa
+// 
+isEmptyState()
 
+// Atualiza os contadores
+updateOverview();
 
+// Quando clica no botão, cria e mostra a tarefa
 const form = document.querySelector("#addNewTask");
-form.addEventListener("submit", addTask);
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    createShowTask();
+    const input = document.querySelector("#input-task");
+    input.value = "";
+});
 
+// Adiciona evento a cada um dos checkboxes
+document.addEventListener("change", (event) => {
+    // Pegar todos os checkboxes da página
+    if (event.target.matches('input[type="checkbox"]')) {
+        
+        // Identifica tarefa equivalente
+        const checkbox = event.target;
+        const idCheckbox = checkbox.id;
+        const task = taskList.find((task) => task.id === idCheckbox);
+        
+        // Conclui/volta a tarefa
+        task.done = checkbox.checked;
+
+        console.log(idCheckbox, task.description, task.done);
+        
+        updateOverview();
+    }
+})
+
+// Deleta tarefa
+document.addEventListener("click", (event) => {
+    // Pegar todos os botões deletar da página
+    if (event.target.matches('button[aria-label="delete"]')) {
+        
+        // Identifica tarefa equivalente
+        const button = event.target;
+        const idButton = button.id.replace("del-", "");
+        const task = taskList.find((task) => task.id == idButton);
+        
+        // Remove a tarefa
+        removeFromList(task);
+
+        updateOverview();
+        isEmptyState()
+    }
+})
