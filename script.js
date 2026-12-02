@@ -151,9 +151,23 @@ function createShowTask(){
     updateOverview();
 }
 
-function showEmptyState() {
-    const emptyState = document.querySelector("#empty-state");
-    emptyState.classList.remove("hidden");
+
+// CONCLUIR TAREFA
+function isDone(task) {
+    return task.done === true;
+}
+
+function checkDone(task) {
+    if (isDone(task)) {
+        const checkbox = document.querySelector(`#${task.id}`);
+        checkbox.checked = true;
+    }
+}
+
+function checked(event) {
+    const idTarget = event.target.id;
+    const task = taskList.find((task) => task.id == idTarget);
+    task.done = event.target.checked;
 }
 
 function hideEmptyState() {
