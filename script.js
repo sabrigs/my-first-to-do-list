@@ -10,8 +10,68 @@ function Task(description, done = false) {
     this.id = getId()
 }
 
-//Lista
-const taskList = []
+// Gera ID
+function getId() {
+  return crypto.randomUUID();
+}
+
+// Tarefas testes
+const test1 = new Task("Cortar o cabelo");
+const test2 = new Task("Comprar maça e banana");
+const test3 = new Task("Limpar a casa");
+
+//Array de tarefas
+const taskList = [test1, test2, test3]
+
+
+// OVERVIEW
+function updateOverview() {
+    const total = document.querySelector("#total");
+    total.textContent = taskList.length;
+
+    const toDo = document.querySelector("#to-do");
+    toDo.textContent = taskList.filter((task) => task.done == false).length;
+
+    const done = document.querySelector("#done");
+    done.textContent = taskList.filter((task) => task.done == true).length;
+}
+
+
+// EMPTY STATE
+function showEmptyState() {
+    const emptyState = document.querySelector("#empty-state");
+    emptyState.classList.remove("hidden");
+}
+
+function hideEmptyState() {
+    const emptyState = document.querySelector("#empty-state");
+    emptyState.classList.add("hidden");
+}
+
+function isEmpty(array) {
+    return array.length === 0;
+}
+
+function isEmptyState() {
+    if (isEmpty(taskList)) {
+        showEmptyState();
+    } else {
+        hideEmptyState();
+    }   
+}
+
+
+// HISTÓRICO
+
+// Mostra as tarefas já registradas
+function printArray(array) {
+    for (let task of array){
+        showTask(task)
+    }
+}
+
+
+// CRIAR TAREFAS
 
 // Pegar descrição da tarefa
 function getTaskDescription() {
