@@ -1,9 +1,4 @@
-// Gera ID
-function getId() {
-  return crypto.randomUUID();
-}
-
-// Tarefas
+// Objeto -> Tarefas
 function Task(description, done = false) {
     this.description = description;
     this.done = done;
