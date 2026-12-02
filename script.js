@@ -170,9 +170,17 @@ function checked(event) {
     task.done = event.target.checked;
 }
 
-function hideEmptyState() {
-    const emptyState = document.querySelector("#empty-state");
-    emptyState.classList.add("hidden");
+
+// REMOVER TAREFA
+
+function removeFromList(item) {
+    // Remove do array
+    const index = taskList.indexOf(item);
+    taskList.splice(index, 1)
+    
+    // Remove da UI
+    const taskItem = document.querySelector(`#item-${item.id}`);
+    taskItem.remove();
 }
 
 function checkQuantity(array) {
