@@ -68,7 +68,7 @@ function printArray(array) {
 
 // CRIAR TAREFAS
 
-// Pegar descrição da tarefa
+// Pegar descrição da tarefa 
 function getTaskDescription() {
     const input = document.querySelector("#input-task");
     return input.value;
@@ -120,16 +120,16 @@ function showTask(obj) {
         editIcon.classList.add("fa-pen-to-square");
         
         edit.appendChild(editIcon);
-
+        
         const del = document.createElement("button");
         del.classList.add("outline")
         del.ariaLabel = "delete";
         del.id = `del-${newTask.id}`
-
+        
         const delIcon = document.createElement("i");
         delIcon.classList.add("fa-regular");
         delIcon.classList.add("fa-trash-can");
-
+        
         del.appendChild(delIcon);
     
     wrapperLeft.append(input, label); 
