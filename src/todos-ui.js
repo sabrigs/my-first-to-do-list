@@ -1,6 +1,6 @@
 import { EmptyNameError } from "./todos.js";
 
-const EMPTY_STATES = {
+const emptyStates = {
   none: {
     title: "Nothing to do",
     description: "Add your first task to start.",
@@ -15,227 +15,154 @@ const EMPTY_STATES = {
   },
 };
 
-/**
- * Binds the todos core to the page. Owns everything that only matters on
- * screen: the filter, which row is being edited, empty-state copy, padding.
- *
- * @returns {() => void} unmount
- */
 export function mountTodosUI(root, todos) {
-  const doc = root.ownerDocument;
-  const query = (selector) => {
-    const node = root.querySelector(selector);
-    if (!node) throw new Error(`mountTodosUI: missing ${selector}`);
-    return node;
-  };
-
-  const el = {
-    items: query("#items"),
-    pending: query("#pending"),
-    done: query("#done"),
-    form: query("#add-todo-form"),
-    formGroup: query("#add-todo-form fieldset"),
-    formInput: query("#add-todo-input"),
-    formError: query("#add-todo-error"),
+  const elements = {
+    items: root.querySelector("#items"),
+    pending: root.querySelector("#pending"),
+    done: root.querySelector("#done"),
+    form: root.querySelector("#add-todo-form"),
+    formGroup: root.querySelector("#add-todo-form fieldset"),
+    formInput: root.querySelector("#add-todo-input"),
+    formError: root.querySelector("#add-todo-error"),
     filters: root.querySelectorAll('input[name="task-filter"]'),
-    emptyState: query("#empty-state"),
-    emptyTitle: query("#empty-state-title"),
-    emptyDescription: query("#empty-state-description"),
-    list: query("#todo-list"),
-    template: query("#todo-template"),
+    emptyState: root.querySelector("#empty-state"),
+    emptyTitle: root.querySelector("#empty-state-title"),
+    emptyDescription: root.querySelector("#empty-state-description"),
+    list: root.querySelector("#todo-list"),
+    template: root.querySelector("#todo-template"),
   };
 
   let filter =
     root.querySelector('input[name="task-filter"]:checked')?.value ?? "all";
-  let editing = null; // { id, originalName, draft, invalid }
-  let pendingFocus = null; // { id, role } to focus after the next render
+  let editing = null; // { id, invalid }
 
-  const controller = new AbortController();
-  const { signal } = controller;
-
-  // --- events --------------------------------------------------------------
-
-  el.form.addEventListener(
-    "submit",
-    (event) => {
-      event.preventDefault();
-      try {
-        todos.add(el.formInput.value);
-      } catch (error) {
-        if (!(error instanceof EmptyNameError)) throw error;
-        setInvalid([el.formGroup, el.formInput], el.formError, true);
-        el.formInput.focus();
-        return;
-      }
-      el.formInput.value = "";
-      setInvalid([el.formGroup, el.formInput], el.formError, false);
-      el.formInput.focus();
-    },
-    { signal },
-  );
-
-  el.formInput.addEventListener(
-    "input",
-    () => setInvalid([el.formGroup, el.formInput], el.formError, false),
-    { signal },
-  );
-
-  for (const radio of el.filters) {
-    radio.addEventListener(
-      "change",
-      () => {
-        if (!radio.checked) return;
-        filter = radio.value;
-        render();
-      },
-      { signal },
+  function setFormInvalid(invalid) {
+    setInvalid(
+      [elements.formGroup, elements.formInput],
+      elements.formError,
+      invalid,
     );
   }
 
-  el.list.addEventListener(
-    "change",
-    (event) => {
-      const checkbox = event.target.closest('[data-role="toggle"]');
-      if (checkbox) todos.toggle(rowId(checkbox));
-    },
-    { signal },
-  );
+  elements.form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      todos.add(elements.formInput.value);
+    } catch (error) {
+      if (!(error instanceof EmptyNameError)) throw error;
+      setFormInvalid(true);
+      elements.formInput.focus();
+      return;
+    }
+    elements.formInput.value = "";
+    setFormInvalid(false);
+    elements.formInput.focus();
+  });
 
-  el.list.addEventListener(
-    "click",
-    (event) => {
-      const button = event.target.closest("button[data-role]");
-      if (!button) return;
-      const id = rowId(button);
-      if (button.dataset.role === "edit") startEdit(id);
-      if (button.dataset.role === "remove") todos.remove(id);
-    },
-    { signal },
-  );
+  elements.formInput.addEventListener("input", () => setFormInvalid(false));
 
-  el.list.addEventListener(
-    "keydown",
-    (event) => {
-      if (
-        event.isComposing ||
-        !event.target.matches('[data-role="edit-input"]')
-      )
-        return;
-      if (event.key === "Enter") {
-        event.preventDefault();
-        saveEdit(rowId(event.target), event.target.value);
-      } else if (event.key === "Escape") {
-        event.preventDefault();
-        cancelEdit();
-      }
-    },
-    { signal },
-  );
+  for (const radio of elements.filters) {
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      filter = radio.value;
+      render();
+    });
+  }
 
-  el.list.addEventListener(
-    "input",
-    (event) => {
-      if (!editing || !event.target.matches('[data-role="edit-input"]')) return;
-      editing.draft = event.target.value;
-      if (editing.invalid) {
-        editing.invalid = false;
-        syncEditError(event.target.closest("li"));
-      }
-    },
-    { signal },
-  );
-
-  // --- editing (one row at a time) ----------------------------------------
-
-  function startEdit(id) {
-    const todo = todos.list("all").find((candidate) => candidate.id === id);
-    if (!todo) return;
+  function startEdit(todo) {
     editing = {
-      id,
-      originalName: todo.name,
-      draft: todo.name,
+      id: todo.id,
       invalid: false,
     };
-    pendingFocus = { id, role: "edit-input" };
     render();
+    const input = elements.list.querySelector(
+      ".todo-list-item-editing [data-role='edit-input']",
+    );
+    input.focus();
+    input.select();
   }
 
-  function cancelEdit() {
-    if (!editing) return;
-    pendingFocus = { id: editing.id, role: "edit" };
+  // Only leaves edit mode on this row. Rebuilding the list here would destroy
+  // a button the user is in the middle of clicking when the input blurs.
+  function cancelEdit(row) {
     editing = null;
-    render();
+    row.classList.remove("todo-list-item-editing");
   }
 
-  function saveEdit(id, rawName) {
-    if (!editing || editing.id !== id) return;
-    pendingFocus = { id, role: "edit" };
-
+  function saveEdit(row, rawName) {
     try {
-      todos.rename(id, rawName);
+      todos.rename(editing.id, rawName);
     } catch (error) {
-      pendingFocus = null;
       if (!(error instanceof EmptyNameError)) throw error;
       editing.invalid = true;
-      syncEditError(rowFor(id));
+      syncEditError(row);
       return;
     }
 
-    editing = null;
-    render();
+    cancelEdit(row);
   }
-
-  // --- rendering: rebuild the list on every change ------------------------
 
   function render() {
     const summary = todos.summary();
     const visible = todos.list(filter);
 
-    // The open edit survives a remote change unless its todo is gone or was renamed.
-    if (
-      editing &&
-      !visible.some(
-        (todo) => todo.id === editing.id && todo.name === editing.originalName,
-      )
-    ) {
-      editing = null;
-    }
+    elements.items.textContent = String(summary.items).padStart(2, "0");
+    elements.pending.textContent = String(summary.pending).padStart(2, "0");
+    elements.done.textContent = String(summary.done).padStart(2, "0");
 
-    const focus = pendingFocus ?? captureFocus();
-    pendingFocus = null;
-
-    el.items.textContent = String(summary.items).padStart(2, "0");
-    el.pending.textContent = String(summary.pending).padStart(2, "0");
-    el.done.textContent = String(summary.done).padStart(2, "0");
-
-    el.list.replaceChildren(...visible.map(renderRow));
-    el.list.hidden = visible.length === 0;
+    elements.list.replaceChildren(...visible.map(renderRow));
+    elements.list.hidden = visible.length === 0;
 
     renderEmptyState(summary, visible);
-    restoreFocus(focus);
   }
 
   function renderRow(todo) {
-    const row = el.template.content.firstElementChild.cloneNode(true);
+    const row = elements.template.content.firstElementChild.cloneNode(true);
+    const toggle = row.querySelector('[data-role="toggle"]');
+    const editButton = row.querySelector('[data-role="edit"]');
+    const removeButton = row.querySelector('[data-role="remove"]');
+    const editInput = row.querySelector('[data-role="edit-input"]');
+    const editError = row.querySelector('[data-role="edit-error"]');
+    const errorId = `edit-error-${todo.id}`;
+
     row.dataset.id = todo.id;
     row.querySelector('[data-role="name"]').textContent = todo.name;
-    row.querySelector('[data-role="toggle"]').checked = todo.done;
-    row
-      .querySelector('[data-role="edit"]')
-      .setAttribute("aria-label", `Edit ${todo.name}`);
-    row
-      .querySelector('[data-role="remove"]')
-      .setAttribute("aria-label", `Delete ${todo.name}`);
+    toggle.checked = todo.done;
+    editButton.setAttribute("aria-label", `Edit ${todo.name}`);
+    removeButton.setAttribute("aria-label", `Delete ${todo.name}`);
+    editError.id = errorId;
+    editInput.setAttribute("aria-describedby", errorId);
 
-    const errorId = `edit-error-${todo.id}`;
-    row.querySelector('[data-role="edit-error"]').id = errorId;
-    row
-      .querySelector('[data-role="edit-input"]')
-      .setAttribute("aria-describedby", errorId);
+    toggle.addEventListener("change", () => todos.toggle(todo.id));
+    removeButton.addEventListener("click", () => todos.remove(todo.id));
+    editButton.addEventListener("click", () => startEdit(todo));
+
+    editInput.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveEdit(row, editInput.value);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        cancelEdit(row);
+      }
+    });
+
+    editInput.addEventListener("blur", () => {
+      // Switching tabs or windows also blurs the input; that should not cancel.
+      const isStillEditing = editing?.id === todo.id;
+      if (isStillEditing && root.ownerDocument.hasFocus()) cancelEdit(row);
+    });
+
+    editInput.addEventListener("input", () => {
+      if (!editing.invalid) return;
+      editing.invalid = false;
+      syncEditError(row);
+    });
 
     if (editing?.id === todo.id) {
       row.classList.add("todo-list-item-editing");
-      row.querySelector('[data-role="edit-input"]').value = editing.draft;
+      editInput.value = todo.name;
       syncEditError(row);
     }
     return row;
@@ -243,66 +170,28 @@ export function mountTodosUI(root, todos) {
 
   function renderEmptyState(summary, visible) {
     if (visible.length > 0) {
-      el.emptyState.hidden = true;
+      elements.emptyState.hidden = true;
       return;
     }
-    // No todos at all wins over the filter.
-    const copy = EMPTY_STATES[summary.items === 0 ? "none" : filter];
-    el.emptyTitle.textContent = copy.title;
-    el.emptyDescription.textContent = copy.description;
-    el.emptyState.hidden = false;
+    const copy = emptyStates[summary.items === 0 ? "none" : filter];
+    elements.emptyTitle.textContent = copy.title;
+    elements.emptyDescription.textContent = copy.description;
+    elements.emptyState.hidden = false;
   }
 
   function syncEditError(row) {
-    if (!row) return;
     const input = row.querySelector('[data-role="edit-input"]');
     const error = row.querySelector('[data-role="edit-error"]');
-    setInvalid([input], error, Boolean(editing?.invalid));
+    setInvalid([input], error, editing.invalid);
   }
 
-  // --- focus survives the rebuild -----------------------------------------
+  // Any change to the todos ends an open edit instead of rebuilding it half typed.
+  todos.subscribe(() => {
+    editing = null;
+    render();
+  });
 
-  function captureFocus() {
-    const active = doc.activeElement;
-    if (!active || !el.list.contains(active) || !active.dataset.role)
-      return null;
-    const focus = { id: rowId(active), role: active.dataset.role };
-    if (active.matches('[data-role="edit-input"]')) {
-      focus.selection = [active.selectionStart, active.selectionEnd];
-    }
-    return focus;
-  }
-
-  function restoreFocus(focus) {
-    if (!focus) return;
-    const target = rowFor(focus.id)?.querySelector(
-      `[data-role="${focus.role}"]`,
-    );
-    if (!target) return;
-    target.focus();
-    if (focus.role === "edit-input") {
-      if (focus.selection) target.setSelectionRange(...focus.selection);
-      else target.select();
-    }
-  }
-
-  // --- helpers -------------------------------------------------------------
-
-  function rowId(node) {
-    return node.closest("li").dataset.id;
-  }
-
-  function rowFor(id) {
-    return [...el.list.children].find((row) => row.dataset.id === id);
-  }
-
-  const unsubscribe = todos.subscribe(render);
   render();
-
-  return function unmount() {
-    unsubscribe();
-    controller.abort();
-  };
 }
 
 function setInvalid(controls, errorElement, invalid) {
