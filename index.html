@@ -7,7 +7,7 @@
   <title>Todos</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.amber.min.css">
   <link rel="stylesheet" href="./style.css">
-  <script defer src="./script.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </head>
 
 <body>
@@ -40,12 +40,12 @@
       </article>
     </section>
 
-    <form aria-label="Add todo">
-      <fieldset role="group" aria-invalid="true">
-        <input type="text" name="todo-name" autocomplete="off" aria-label="Todo name" placeholder="What needs to be done?" aria-invalid="true" aria-describedby="add-todo-error" />
+    <form id="add-todo-form" aria-label="Add todo">
+      <fieldset role="group">
+        <input type="text" id="add-todo-input" name="todo-name" autocomplete="off" aria-label="Todo name" placeholder="What needs to be done?" aria-describedby="add-todo-error" />
         <input type="submit" value="Add" />
       </fieldset>
-      <small id="add-todo-error" role="alert">Please enter a todo name.</small>
+      <small id="add-todo-error" role="alert" hidden>Please enter a todo name.</small>
     </form>
 
     <fieldset role="radiogroup" aria-label="Filter todos">
@@ -61,84 +61,38 @@
 
     <article>
       <div role="status">
-        <hgroup class="todos-empty-state" hidden>
-          <h2>Nothing to do</h2>
-          <p>Add your first task to start.</p>
+        <hgroup class="todos-empty-state" id="empty-state" hidden>
+          <h2 id="empty-state-title"></h2>
+          <p id="empty-state-description"></p>
         </hgroup>
       </div>
 
-      <ol class="todo-list" aria-label="Todos">
-        <li class="todo-list-item">
-          <div class="todo-list-item-read">
-            <label for="todo-1">
-              <input type="checkbox" id="todo-1" checked>
-              Walk the dog
-            </label>
-            <div role="group">
-              <button type="button" class="secondary outline" aria-label="Edit Walk the dog" title="Edit todo">✎</button>
-              <button type="button" class="secondary outline" aria-label="Delete Walk the dog" title="Delete todo">✕</button>
-            </div>
-          </div>
-          <div class="todo-list-item-write">
-            <input type="text" value="Walk the dog" aria-label="Edit todo name">
-          </div>
-        </li>
-
-        <li class="todo-list-item">
-          <div class="todo-list-item-read">
-            <label for="todo-2">
-              <input type="checkbox" id="todo-2">
-              Buy tomatoes
-            </label>
-            <div role="group">
-              <button type="button" class="secondary outline" aria-label="Edit Buy tomatoes" title="Edit todo">✎</button>
-              <button type="button" class="secondary outline" aria-label="Delete Buy tomatoes" title="Delete todo">✕</button>
-            </div>
-          </div>
-          <div class="todo-list-item-write">
-            <input type="text" value="Buy tomatoes" aria-label="Edit todo name">
-          </div>
-        </li>
-
-        <li class="todo-list-item todo-list-item-editing">
-          <div class="todo-list-item-read">
-            <label for="todo-3">
-              <input type="checkbox" id="todo-3">
-              Wash the dishes
-            </label>
-            <div role="group">
-              <button type="button" class="secondary outline" aria-label="Edit Wash the dishes" title="Edit todo">✎</button>
-              <button type="button" class="secondary outline" aria-label="Delete Wash the dishes" title="Delete todo">✕</button>
-            </div>
-          </div>
-          <div class="todo-list-item-write">
-            <input type="text" value="Wash the dishes" aria-label="Edit todo name">
-          </div>
-        </li>
-
-        <li class="todo-list-item todo-list-item-editing">
-          <div class="todo-list-item-read">
-            <label for="todo-4">
-              <input type="checkbox" id="todo-4">
-              Wash the dishes
-            </label>
-            <div role="group">
-              <button type="button" class="secondary outline" aria-label="Edit Wash the dishes" title="Edit todo">✎</button>
-              <button type="button" class="secondary outline" aria-label="Delete Wash the dishes" title="Delete todo">✕</button>
-            </div>
-          </div>
-          <div class="todo-list-item-write">
-            <input type="text" value="" aria-label="Edit todo name" aria-invalid="true" aria-describedby="invalid-helper">
-            <small id="invalid-helper" role="alert">Please provide a valid value!</small>
-          </div>
-        </li>
-      </ol>
+      <ol class="todo-list" id="todo-list" aria-label="Todos"></ol>
     </article>
   </main>
 
   <footer class="container">
     <small>Made by <a href="https://github.com/emkis">Nicolas Jardim</a></small>
   </footer>
+
+  <template id="todo-template">
+    <li class="todo-list-item">
+      <div class="todo-list-item-read">
+        <label>
+          <input type="checkbox" data-role="toggle">
+          <span data-role="name"></span>
+        </label>
+        <div role="group">
+          <button type="button" class="secondary outline" data-role="edit" title="Edit todo">✎</button>
+          <button type="button" class="secondary outline" data-role="remove" title="Delete todo">✕</button>
+        </div>
+      </div>
+      <div class="todo-list-item-write">
+        <input type="text" data-role="edit-input" autocomplete="off" aria-label="Edit todo name">
+        <small data-role="edit-error" role="alert" hidden>Please provide a valid value!</small>
+      </div>
+    </li>
+  </template>
 </body>
 
 </html>
