@@ -1,130 +1,120 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.indigo.min.css">
-    <script src="https://kit.fontawesome.com/ec17ef2ab0.js" crossorigin="anonymous"></script>
-    <title>Document</title>
-    <style>
-        button svg, button i {
-            pointer-events: none;
-        }
-        
-        .task-line {
-            display: flex;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 16px;
-            gap: 32px;
-        }
-
-        #task-list {
-            border: 1px solid var(--pico-muted-border-color);
-            border-radius: var(--pico-border-radius);
-            background-color: var(--pico-background-color);
-            padding: 16px;
-            text-align: center;
-        }
-
-        #empty-state p {
-            margin: 0;
-            padding: 0;
-        }
-
-        .wrapperLeft {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            text-align: left;
-        }
-
-        .wrapperLeft input {
-            min-width: 1.25em;
-            min-height: 1.25em;
-        }
-
-        .wrapperRight {
-            min-width: 60px;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .done {
-            color: grey;
-        }
-
-        .hidden {
-            display: none;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.indigo.min.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./script.js"></script>
 </head>
-<body>
-    <header class="container">
-        <h1>To do list</h1>
-        <p>Organize your tasks and by productive.</p>
-    </header>
 
-    <main class="container">
-        
-        <section class="grid" id="overview">
-            <div>
-                <strong id="total">00</strong>
-                <small>Tasks</small>
+<body class="container">
+  <header>
+    <h1>Todos</h1>
+  </header>
+
+  <main>
+    <section aria-label="Todo summary">
+      <ul class="todo-indicators">
+        <li>
+          <strong id="items">00</strong>
+          <span>Items</span>
+        </li>
+        <li>
+          <strong id="pending">00</strong>
+          <span>Pending</span>
+        </li>
+        <li>
+          <strong id="done">00</strong>
+          <span>Done</span>
+        </li>
+      </ul>
+    </section>
+
+    <form aria-label="Add todo">
+      <fieldset role="group">
+        <input type="text" name="todo-name" autocomplete="off" aria-label="Todo name" placeholder="What needs to be done?" />
+        <input type="submit" value="Add" />
+      </fieldset>
+    </form>
+
+    <fieldset>
+      <legend class="visually-hidden">Filter todos</legend>
+      <input type="radio" name="task-filter" value="all" id="filter-option-1" checked />
+      <label for="filter-option-1">All</label>
+
+      <input type="radio" name="task-filter" value="pending" id="filter-option-2" />
+      <label for="filter-option-2">Pending</label>
+
+      <input type="radio" name="task-filter" value="done" id="filter-option-3" />
+      <label for="filter-option-3">Done</label>
+    </fieldset>
+
+    <section>
+      <div class="todos-container">
+        <div role="status">
+          <div class="todos-empty-state" hidden>
+            <h2>Nothing to do</h2>
+            <p>Add your first task to start.</p>
+          </div>
+        </div>
+
+        <ol class="todo-list" aria-label="Todos">
+          <li class="todo-list-item">
+            <div class="todo-list-item-read">
+              <input type="checkbox" id="todo-1" checked>
+              <label for="todo-1">Walk the dog</label>
             </div>
-            <div>
-                <strong id="to-do">00</strong>
-                <small>To do</small>
+            <div class="todo-list-item-actions">
+              <button type="button" class="secondary" aria-label="Edit Walk the dog" title="Edit todo"><span aria-hidden="true">✎</span></button>
+              <button type="button" class="secondary" aria-label="Delete Walk the dog" title="Delete todo"><span aria-hidden="true">✕</span></button>
             </div>
-            <div>
-                <strong id="done">00</strong>
-                <small>Done</small>
+          </li>
+
+          <li class="todo-list-item">
+            <div class="todo-list-item-read">
+              <input type="checkbox" id="todo-2">
+              <label for="todo-2">Buy tomatoes</label>
             </div>
-        </section>
-        
-        <form id="addNewTask">
-            <fieldset role="group" aria-label="add new task">
-                <input
-                    type="text" 
-                    name="new-task" 
-                    id="input-task"
-                    placeholder="Add new task" 
-                    aria-label="Add new task"
-                    required
-                >
-                <button type="submit" id="addTask">Add</button>
-            </fieldset>
-        </form>
-        
-        <form>
-            <fieldset aria-label="Filters">
-                <input type="radio" name="filter" id="all" checked>
-                <label for="all">All</label>
-                
-                <input type="radio" name="filter" id="to-do">
-                <label for="to-do">To do</label>
+            <div class="todo-list-item-actions">
+              <button type="button" class="secondary" aria-label="Edit Buy tomatoes" title="Edit todo"><span aria-hidden="true">✎</span></button>
+              <button type="button" class="secondary" aria-label="Delete Buy tomatoes" title="Delete todo"><span aria-hidden="true">✕</span></button>
+            </div>
+          </li>
 
-                <input type="radio" name="filter" id="done">
-                <label for="done">Done</label>
-            </fieldset>
-        </form>
-        
-        <section id="task-list">
+          <li class="todo-list-item todo-list-item-editing">
+            <div class="todo-list-item-read">
+              <input type="checkbox" id="todo-3">
+              <label for="todo-3">Wash the dishes</label>
+            </div>
+            <div class="todo-list-item-write">
+              <input type="text" value="Wash the dishes" aria-label="Edit todo name">
+            </div>
+          </li>
 
-            <div id="empty-state" class="">
-                <strong>No task yet</strong>
-                <p>Add your first task to start.</p>
-            </div>                
-           
-        </section>
-        
-    </main>
+          <li class="todo-list-item todo-list-item-editing">
+            <div class="todo-list-item-read">
+              <input type="checkbox" id="todo-4">
+              <label for="todo-4">Wash the dishes</label>
+            </div>
+            <div class="todo-list-item-write">
+              <input type="text" value="" aria-label="Edit todo name" aria-invalid="true" aria-describedby="invalid-helper">
+              <small id="invalid-helper" role="alert">
+                Please provide a valid value!
+              </small>
+            </div>
+          </li>
+        </ol>
+      </div>
 
-    <footer class="container">
-        Made by <a href="https://github.com/sabrigs">Sabrina Silva</a>
-    </footer>
+    </section>
+  </main>
 
-    <script src="script.js"></script>
+  <footer>
+    Made by <a href="https://github.com/emkis">Nicolas Jardim</a>
+  </footer>
 </body>
+
 </html>
