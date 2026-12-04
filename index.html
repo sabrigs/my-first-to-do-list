@@ -5,43 +5,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Todos</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.indigo.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.amber.min.css">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./script.js"></script>
 </head>
 
-<body class="container">
-  <header>
-    <h1>Todos</h1>
+<body>
+  <header class="container">
+    <hgroup>
+      <h1>Todos</h1>
+      <p>Keep track of what needs to get done.</p>
+    </hgroup>
   </header>
 
-  <main>
-    <section aria-label="Todo summary">
-      <ul class="todo-indicators">
-        <li>
-          <strong id="items">00</strong>
-          <span>Items</span>
-        </li>
-        <li>
-          <strong id="pending">00</strong>
-          <span>Pending</span>
-        </li>
-        <li>
-          <strong id="done">00</strong>
-          <span>Done</span>
-        </li>
-      </ul>
+  <main class="container">
+    <section class="grid" aria-label="Todo summary">
+      <article>
+        <hgroup>
+          <h2 id="items">00</h2>
+          <p>Items</p>
+        </hgroup>
+      </article>
+      <article>
+        <hgroup>
+          <h2 id="pending">00</h2>
+          <p>Pending</p>
+        </hgroup>
+      </article>
+      <article>
+        <hgroup>
+          <h2 id="done">00</h2>
+          <p>Done</p>
+        </hgroup>
+      </article>
     </section>
 
     <form aria-label="Add todo">
-      <fieldset role="group">
-        <input type="text" name="todo-name" autocomplete="off" aria-label="Todo name" placeholder="What needs to be done?" />
+      <fieldset role="group" aria-invalid="true">
+        <input type="text" name="todo-name" autocomplete="off" aria-label="Todo name" placeholder="What needs to be done?" aria-invalid="true" aria-describedby="add-todo-error" />
         <input type="submit" value="Add" />
       </fieldset>
+      <small id="add-todo-error" role="alert">Please enter a todo name.</small>
     </form>
 
-    <fieldset>
-      <legend class="visually-hidden">Filter todos</legend>
+    <fieldset role="radiogroup" aria-label="Filter todos">
       <input type="radio" name="task-filter" value="all" id="filter-option-1" checked />
       <label for="filter-option-1">All</label>
 
@@ -52,68 +59,85 @@
       <label for="filter-option-3">Done</label>
     </fieldset>
 
-    <section>
-      <div class="todos-container">
-        <div role="status">
-          <div class="todos-empty-state" hidden>
-            <h2>Nothing to do</h2>
-            <p>Add your first task to start.</p>
-          </div>
-        </div>
-
-        <ol class="todo-list" aria-label="Todos">
-          <li class="todo-list-item">
-            <div class="todo-list-item-read">
-              <input type="checkbox" id="todo-1" checked>
-              <label for="todo-1">Walk the dog</label>
-            </div>
-            <div class="todo-list-item-actions">
-              <button type="button" class="secondary" aria-label="Edit Walk the dog" title="Edit todo"><span aria-hidden="true">✎</span></button>
-              <button type="button" class="secondary" aria-label="Delete Walk the dog" title="Delete todo"><span aria-hidden="true">✕</span></button>
-            </div>
-          </li>
-
-          <li class="todo-list-item">
-            <div class="todo-list-item-read">
-              <input type="checkbox" id="todo-2">
-              <label for="todo-2">Buy tomatoes</label>
-            </div>
-            <div class="todo-list-item-actions">
-              <button type="button" class="secondary" aria-label="Edit Buy tomatoes" title="Edit todo"><span aria-hidden="true">✎</span></button>
-              <button type="button" class="secondary" aria-label="Delete Buy tomatoes" title="Delete todo"><span aria-hidden="true">✕</span></button>
-            </div>
-          </li>
-
-          <li class="todo-list-item todo-list-item-editing">
-            <div class="todo-list-item-read">
-              <input type="checkbox" id="todo-3">
-              <label for="todo-3">Wash the dishes</label>
-            </div>
-            <div class="todo-list-item-write">
-              <input type="text" value="Wash the dishes" aria-label="Edit todo name">
-            </div>
-          </li>
-
-          <li class="todo-list-item todo-list-item-editing">
-            <div class="todo-list-item-read">
-              <input type="checkbox" id="todo-4">
-              <label for="todo-4">Wash the dishes</label>
-            </div>
-            <div class="todo-list-item-write">
-              <input type="text" value="" aria-label="Edit todo name" aria-invalid="true" aria-describedby="invalid-helper">
-              <small id="invalid-helper" role="alert">
-                Please provide a valid value!
-              </small>
-            </div>
-          </li>
-        </ol>
+    <article>
+      <div role="status">
+        <hgroup class="todos-empty-state" hidden>
+          <h2>Nothing to do</h2>
+          <p>Add your first task to start.</p>
+        </hgroup>
       </div>
 
-    </section>
+      <ol class="todo-list" aria-label="Todos">
+        <li class="todo-list-item">
+          <div class="todo-list-item-read">
+            <label for="todo-1">
+              <input type="checkbox" id="todo-1" checked>
+              Walk the dog
+            </label>
+            <div role="group">
+              <button type="button" class="secondary outline" aria-label="Edit Walk the dog" title="Edit todo">✎</button>
+              <button type="button" class="secondary outline" aria-label="Delete Walk the dog" title="Delete todo">✕</button>
+            </div>
+          </div>
+          <div class="todo-list-item-write">
+            <input type="text" value="Walk the dog" aria-label="Edit todo name">
+          </div>
+        </li>
+
+        <li class="todo-list-item">
+          <div class="todo-list-item-read">
+            <label for="todo-2">
+              <input type="checkbox" id="todo-2">
+              Buy tomatoes
+            </label>
+            <div role="group">
+              <button type="button" class="secondary outline" aria-label="Edit Buy tomatoes" title="Edit todo">✎</button>
+              <button type="button" class="secondary outline" aria-label="Delete Buy tomatoes" title="Delete todo">✕</button>
+            </div>
+          </div>
+          <div class="todo-list-item-write">
+            <input type="text" value="Buy tomatoes" aria-label="Edit todo name">
+          </div>
+        </li>
+
+        <li class="todo-list-item todo-list-item-editing">
+          <div class="todo-list-item-read">
+            <label for="todo-3">
+              <input type="checkbox" id="todo-3">
+              Wash the dishes
+            </label>
+            <div role="group">
+              <button type="button" class="secondary outline" aria-label="Edit Wash the dishes" title="Edit todo">✎</button>
+              <button type="button" class="secondary outline" aria-label="Delete Wash the dishes" title="Delete todo">✕</button>
+            </div>
+          </div>
+          <div class="todo-list-item-write">
+            <input type="text" value="Wash the dishes" aria-label="Edit todo name">
+          </div>
+        </li>
+
+        <li class="todo-list-item todo-list-item-editing">
+          <div class="todo-list-item-read">
+            <label for="todo-4">
+              <input type="checkbox" id="todo-4">
+              Wash the dishes
+            </label>
+            <div role="group">
+              <button type="button" class="secondary outline" aria-label="Edit Wash the dishes" title="Edit todo">✎</button>
+              <button type="button" class="secondary outline" aria-label="Delete Wash the dishes" title="Delete todo">✕</button>
+            </div>
+          </div>
+          <div class="todo-list-item-write">
+            <input type="text" value="" aria-label="Edit todo name" aria-invalid="true" aria-describedby="invalid-helper">
+            <small id="invalid-helper" role="alert">Please provide a valid value!</small>
+          </div>
+        </li>
+      </ol>
+    </article>
   </main>
 
-  <footer>
-    Made by <a href="https://github.com/emkis">Nicolas Jardim</a>
+  <footer class="container">
+    <small>Made by <a href="https://github.com/emkis">Nicolas Jardim</a></small>
   </footer>
 </body>
 

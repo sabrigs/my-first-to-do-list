@@ -8,96 +8,41 @@ main {
   flex-grow: 1;
 }
 
-.todo-indicators {
+.todo-list {
   padding: 0;
-	display: flex;
-	gap: 32px;
+  margin: 0;
 
-  li {
-    list-style: none;
-    margin: 0;
-  }
-}
-
-
-.todos-container {
-  border: 1px solid var(--pico-secondary-border);
-  border-radius: var(--pico-border-radius);
-  padding: 16px;
-
-  button, p, small, input:not(:has(+ small)) {
+  label, input:not(:has(+ small)), [role="group"] {
     margin-bottom: 0;
   }
 }
 
-.todo-list {
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--pico-spacing);
-}
-
 .todo-list-item {
   list-style: none;
-  margin-bottom: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
+  padding: var(--pico-spacing);
+}
 
-  input {
-    flex-shrink: 0;
+.todo-list-item-read {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pico-spacing);
+
+  [role="group"] {
+    width: min-content;
   }
+}
+
+.todo-list-item-write {
+  display: none;
 }
 
 .todo-list-item-editing {
-  display: flex;
-  justify-content: left;
-  align-items: center;
-  flex: 1;
-
-  input[type="checkbox"] {
-    flex-shrink: 0;
-    opacity: 0;
-  }
-
   .todo-list-item-read {
     display: none;
   }
 
   .todo-list-item-write {
-    width: 100%;
+    display: block;
   }
-
-  label {
-    display: none;
-  }
-}
-
-.todo-list-item-actions {
-  display: flex;
-  gap: 8px;
-  min-width: 88px;
-
-  button {
-    height: 40px;
-    width: 40px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-left: auto;
-  }
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
 }
