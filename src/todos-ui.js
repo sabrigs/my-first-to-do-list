@@ -1,5 +1,3 @@
-import { EmptyNameError } from "./todos.js";
-
 const emptyStates = {
   none: {
     title: "Nothing to do",
@@ -46,10 +44,7 @@ export function mountTodosUI(root, todos) {
 
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
-    try {
-      todos.add(elements.formInput.value);
-    } catch (error) {
-      if (!(error instanceof EmptyNameError)) throw error;
+    if (!todos.add(elements.formInput.value)) {
       setFormInvalid(true);
       elements.formInput.focus();
       return;
@@ -90,10 +85,7 @@ export function mountTodosUI(root, todos) {
   }
 
   function saveEdit(row, rawName) {
-    try {
-      todos.rename(editing.id, rawName);
-    } catch (error) {
-      if (!(error instanceof EmptyNameError)) throw error;
+    if (!todos.update(editing.id, { name: rawName })) {
       editing.invalid = true;
       syncEditError(row);
       return;
@@ -132,8 +124,9 @@ export function mountTodosUI(root, todos) {
     removeButton.setAttribute("aria-label", `Delete ${todo.name}`);
     editError.id = errorId;
     editInput.setAttribute("aria-describedby", errorId);
-
-    toggle.addEventListener("change", () => todos.toggle(todo.id));
+    toggle.addEventListener("change", () =>
+      todos.update(todo.id, { done: !todo.done }),
+    );
     removeButton.addEventListener("click", () => todos.remove(todo.id));
     editButton.addEventListener("click", () => startEdit(todo));
 

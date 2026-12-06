@@ -1,26 +1,14 @@
-const defaultKey = "todos";
 const filters = new Set(["all", "pending", "done"]);
 
-export function createTodoStore({ key = defaultKey } = {}) {
+export function createTodos({ key = "todos" } = {}) {
   let items = loadSaved();
   const listeners = new Set();
-
-  window.addEventListener("storage", handleStorageEvent);
-
-  function subscribe(listener) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }
 
   function list(filter = "all") {
     if (!filters.has(filter)) {
       throw new RangeError(`Unknown filter: ${filter}`);
     }
-
-    if (filter === "all") {
-      return items;
-    }
-
+    if (filter === "all") return items;
     return items.filter((todo) => todo.done === (filter === "done"));
   }
 
@@ -30,16 +18,29 @@ export function createTodoStore({ key = defaultKey } = {}) {
   }
 
   function add(rawName) {
-    items = [...items, createTodo({ name: rawName })];
+    const todo = createTodo({ name: rawName });
+    if (!todo) return false;
+    items = [...items, todo];
     commit();
+    return true;
   }
 
-  function rename(id, rawName) {
-    replace(id, (todo) => todo.rename(rawName));
-  }
+  function update(id, changes) {
+    const current = items.find((todo) => todo.id === id);
+    if (!current) return true;
 
-  function toggle(id) {
-    replace(id, (todo) => todo.toggle());
+    const next = structuredClone(current);
+    if ("name" in changes) {
+      next.name = parseName(changes.name);
+      if (next.name === null) return false;
+    }
+    if ("done" in changes) next.done = Boolean(changes.done);
+    if (next.name === current.name && next.done === current.done) return true;
+
+    next.updatedAt = new Date().toISOString();
+    items = items.map((todo) => (todo === current ? next : todo));
+    commit();
+    return true;
   }
 
   function remove(id) {
@@ -48,20 +49,23 @@ export function createTodoStore({ key = defaultKey } = {}) {
     commit();
   }
 
-  function destroy() {
-    window.removeEventListener("storage", handleStorageEvent);
-    listeners.clear();
+  function subscribe(listener) {
+    if (listeners.size === 0) startSync();
+    listeners.add(listener);
+
+    return () => {
+      if (!listeners.delete(listener)) return;
+      if (listeners.size === 0) stopSync();
+    };
   }
 
-  function replace(id, change) {
-    const current = items.find((todo) => todo.id === id);
-    if (!current) return;
+  function startSync() {
+    items = loadSaved();
+    window.addEventListener("storage", handleStorageEvent);
+  }
 
-    const next = change(current);
-    if (next === current) return;
-
-    items = items.map((todo) => (todo === current ? next : todo));
-    commit();
+  function stopSync() {
+    window.removeEventListener("storage", handleStorageEvent);
   }
 
   function commit() {
@@ -85,14 +89,10 @@ export function createTodoStore({ key = defaultKey } = {}) {
 
   function loadSaved() {
     const raw = localStorage.getItem(key);
-    if (raw === null) {
-      return [];
-    }
+    if (raw === null) return [];
 
     const saved = parseTodos(raw);
-    if (saved) {
-      return saved;
-    }
+    if (saved) return saved;
 
     localStorage.removeItem(key);
     return [];
@@ -101,6 +101,7 @@ export function createTodoStore({ key = defaultKey } = {}) {
   function parseTodos(json) {
     try {
       const todos = JSON.parse(json).map((data) => createTodo(data));
+      if (todos.includes(null)) return null;
       const ids = new Set(todos.map((todo) => todo.id));
       return ids.size === todos.length ? todos : null;
     } catch {
@@ -130,71 +131,40 @@ export function createTodoStore({ key = defaultKey } = {}) {
     notify();
   }
 
-  return {
-    subscribe,
-    list,
-    summary,
-    add,
-    rename,
-    toggle,
-    remove,
-    destroy,
-  };
+  return { list, summary, add, update, remove, subscribe };
 }
 
 function createTodo(input) {
   const now = new Date().toISOString();
-  const data = {
+  const todo = {
     id: crypto.randomUUID(),
     done: false,
     createdAt: now,
     updatedAt: now,
     ...input,
   };
-  data.name = parseName(data.name);
-  if (!isValid(data)) throw new TypeError("Invalid todo");
+  todo.name = parseName(todo.name);
+  if (todo.name === null || !isValid(todo)) return null;
 
-  return {
-    ...data,
-    rename(rawName) {
-      const name = parseName(rawName);
-      if (name === data.name) return this;
-      return createTodo({ ...data, name, updatedAt: new Date().toISOString() });
-    },
-    toggle() {
-      return createTodo({
-        ...data,
-        done: !data.done,
-        updatedAt: new Date().toISOString(),
-      });
-    },
-  };
-
-  function parseName(rawName) {
-    const name = String(rawName ?? "").trim();
-    if (name === "") throw new EmptyNameError();
-    return name;
-  }
-
-  function isValid(value) {
-    return (
-      typeof value.id === "string" &&
-      value.id !== "" &&
-      typeof value.done === "boolean" &&
-      isIsoDate(value.createdAt) &&
-      isIsoDate(value.updatedAt)
-    );
-  }
-
-  function isIsoDate(value) {
-    return typeof value === "string" && !Number.isNaN(Date.parse(value));
-  }
+  const { id, name, done, createdAt, updatedAt } = todo;
+  return { id, name, done, createdAt, updatedAt };
 }
 
-export class EmptyNameError extends Error {
-  constructor() {
-    super();
-    this.name = "EmptyNameError";
-    this.message = "A todo name cannot be empty.";
-  }
+function parseName(rawName) {
+  const name = String(rawName ?? "").trim();
+  return name === "" ? null : name;
+}
+
+function isValid(value) {
+  return (
+    typeof value.id === "string" &&
+    value.id !== "" &&
+    typeof value.done === "boolean" &&
+    isIsoDate(value.createdAt) &&
+    isIsoDate(value.updatedAt)
+  );
+}
+
+function isIsoDate(value) {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value));
 }
