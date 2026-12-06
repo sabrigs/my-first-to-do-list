@@ -120,7 +120,7 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
   <!-- bands -->
   <rect x="20" y="10" width="560" height="60" rx="8" fill="color-mix(in srgb, var(--c-main) 12%, transparent)" stroke="var(--c-main)"/>
   <text x="36" y="34" class="t">Composition</text><text x="36" y="52" class="s">main.js</text>
-  <text x="240" y="44" class="m">createTodoStore() → mountTodosUI(body, store)</text>
+  <text x="240" y="44" class="m">createTodos() → mountTodosUI(body, store)</text>
 
   <rect x="20" y="90" width="560" height="80" rx="8" fill="color-mix(in srgb, var(--c-ui) 12%, transparent)" stroke="var(--c-ui)"/>
   <text x="36" y="114" class="t">Presentation</text><text x="36" y="132" class="s">todos-ui.js</text>
@@ -129,15 +129,15 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
   <text x="240" y="152" class="s">state: filter, editing</text>
 
   <rect x="20" y="190" width="560" height="80" rx="8" fill="color-mix(in srgb, var(--c-store) 12%, transparent)" stroke="var(--c-store)"/>
-  <text x="36" y="214" class="t">Application</text><text x="36" y="232" class="s">createTodoStore</text>
-  <text x="240" y="214" class="m">add · rename · toggle · remove</text>
-  <text x="240" y="232" class="m">list · summary · subscribe · destroy</text>
+  <text x="36" y="214" class="t">Application</text><text x="36" y="232" class="s">createTodos</text>
+  <text x="240" y="214" class="m">add · update · remove</text>
+  <text x="240" y="232" class="m">list · summary · subscribe</text>
   <text x="240" y="252" class="s">state: items, listeners</text>
 
   <rect x="20" y="290" width="560" height="70" rx="8" fill="color-mix(in srgb, var(--c-todo) 12%, transparent)" stroke="var(--c-todo)"/>
-  <text x="36" y="314" class="t">Domain</text><text x="36" y="332" class="s">createTodo · EmptyNameError</text>
-  <text x="240" y="314" class="m">todo.rename() · todo.toggle()</text>
-  <text x="240" y="332" class="s">rules: name not empty, valid shape, immutable</text>
+  <text x="36" y="314" class="t">Domain</text><text x="36" y="332" class="s">createTodo · parseName</text>
+  <text x="240" y="314" class="m">{ id, name, done, createdAt, updatedAt }</text>
+  <text x="240" y="332" class="s">rules: name not empty, valid shape · invalid → null</text>
 
   <!-- side: platform -->
   <rect x="620" y="90" width="160" height="270" rx="8" fill="var(--surface-2)" stroke="var(--c-browser)" stroke-dasharray="5 4"/>
@@ -176,8 +176,8 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
   <g>
     <rect x="500" y="300" width="190" height="66" rx="10" fill="var(--surface)" stroke="var(--c-store)" stroke-width="2"/>
     <text x="595" y="322" text-anchor="middle" class="t">3 · Store action</text>
-    <text x="595" y="340" text-anchor="middle" class="m">createTodo / todo.toggle()</text>
-    <text x="595" y="355" text-anchor="middle" class="s">rules checked in the domain</text>
+    <text x="595" y="340" text-anchor="middle" class="m">add(name) / update(id, changes)</text>
+    <text x="595" y="355" text-anchor="middle" class="s">empty name → returns false</text>
   </g>
   <g>
     <rect x="110" y="300" width="190" height="66" rx="10" fill="var(--surface)" stroke="var(--c-store)" stroke-width="2"/>
@@ -211,7 +211,7 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
 <!-- 2. DEPENDENCIES -->
 <section id="dependencies">
   <h2>3 · Module dependencies</h2>
-  <p class="lead">Two different kinds of arrows here. A solid arrow is an <code>import</code> (fixed at build time). A dashed arrow is something handed in <b>at runtime</b> as an argument. The UI never imports <code>createTodoStore</code>: it gets a store passed in. That's dependency injection, and it's why you could hand the UI a fake store in a test.</p>
+  <p class="lead">Two different kinds of arrows here. A solid arrow is an <code>import</code> (fixed at build time). A dashed arrow is something handed in <b>at runtime</b> as an argument. The UI never imports <code>createTodos</code>: it gets a store passed in. That's dependency injection, and it's why you could hand the UI a fake store in a test.</p>
   <div class="grid g2">
   <div class="card">
   <svg class="diagram" viewBox="0 0 460 300" role="img" aria-label="Module dependency graph">
@@ -230,9 +230,7 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
     <line x1="200" y1="60" x2="120" y2="128" stroke="var(--text)" stroke-width="1.5" marker-end="url(#arr2)"/>
     <text x="118" y="92" class="mono" font-size="10.5">mountTodosUI</text>
     <line x1="260" y1="60" x2="340" y2="128" stroke="var(--text)" stroke-width="1.5" marker-end="url(#arr2)"/>
-    <text x="306" y="92" class="mono" font-size="10.5">createTodoStore</text>
-    <line x1="180" y1="146" x2="278" y2="146" stroke="var(--text)" stroke-width="1.5" marker-end="url(#arr2)"/>
-    <text x="229" y="138" text-anchor="middle" class="mono" font-size="10.5">EmptyNameError</text>
+    <text x="306" y="92" class="mono" font-size="10.5">createTodos</text>
     <line x1="278" y1="162" x2="180" y2="162" stroke="var(--c-main)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr2)"/>
     <text x="229" y="182" text-anchor="middle" font-size="10.5" class="muted">store instance (injected)</text>
     <line x1="100" y1="174" x2="100" y2="238" stroke="var(--c-browser)" stroke-width="1.5" marker-end="url(#arr2)"/>
@@ -243,7 +241,7 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
     <h3>What to notice</h3>
     <ul>
       <li><b>No cycles.</b> <code>todos.js</code> imports nothing. Everything points toward it.</li>
-      <li><b>The UI's only import from the core is an error class.</b> It needs it to tell "the user typed nothing" (expected, show a message) apart from a real bug (rethrow).</li>
+      <li><b>The UI imports nothing from the core.</b> An empty name comes back as <code>false</code>, so there's no error class to share. Everything it needs arrives through the injected store.</li>
       <li><b>main.js is the only file that knows both sides.</b> If you swapped the UI for a CLI, only <code>main.js</code> would change.</li>
     </ul>
   </div>
@@ -256,40 +254,37 @@ pre { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-
   <p class="lead">Each factory function returns a small object. Everything else is a local variable inside the function, which the outside world <b>cannot reach</b>. That's encapsulation through closures: no <code>class</code> or <code>#private</code> needed.</p>
   <div class="grid">
     <div class="card k-store">
-      <div class="box-title"><span class="dot"></span><h3>createTodoStore({ key })</h3></div>
+      <div class="box-title"><span class="dot"></span><h3>createTodos({ key })</h3></div>
       <table>
         <tr><th>Name</th><th>What it does</th></tr>
         <tr><td>list(filter)</td><td><span class="pill pub">public</span> Todos for "all" / "pending" / "done". Unknown filter → <code>RangeError</code>.</td></tr>
         <tr><td>summary()</td><td><span class="pill pub">public</span> <code>{ items, pending, done }</code> counts.</td></tr>
-        <tr><td>add(name)</td><td><span class="pill pub">public</span> May throw <code>EmptyNameError</code>.</td></tr>
-        <tr><td>rename(id, name)</td><td><span class="pill pub">public</span> May throw <code>EmptyNameError</code>.</td></tr>
-        <tr><td>toggle(id)</td><td><span class="pill pub">public</span></td></tr>
-        <tr><td>remove(id)</td><td><span class="pill pub">public</span></td></tr>
-        <tr><td>subscribe(fn)</td><td><span class="pill pub">public</span> Returns an unsubscribe function.</td></tr>
-        <tr><td>destroy()</td><td><span class="pill pub">public</span> Removes the storage listener.</td></tr>
+        <tr><td>add(name)</td><td><span class="pill pub">public</span> Returns <code>false</code> if the name is empty.</td></tr>
+        <tr><td>update(id, { name?, done? })</td><td><span class="pill pub">public</span> Covers rename and toggle. Returns <code>false</code> if the new name is empty. Unknown id: no-op.</td></tr>
+        <tr><td>remove(id)</td><td><span class="pill pub">public</span> Unknown id: no-op.</td></tr>
+        <tr><td>subscribe(fn)</td><td><span class="pill pub">public</span> Returns an unsubscribe function. First subscriber starts cross-tab sync; last unsubscribe stops it.</td></tr>
         <tr><td>items</td><td><span class="pill priv">private</span> Current array of todos.</td></tr>
         <tr><td>listeners</td><td><span class="pill priv">private</span> Set of subscribers.</td></tr>
-        <tr><td>replace, commit</td><td><span class="pill priv">private</span> Shared "change one todo, then save + notify".</td></tr>
+        <tr><td>commit</td><td><span class="pill priv">private</span> Shared "save, then notify".</td></tr>
+        <tr><td>startSync, stopSync</td><td><span class="pill priv">private</span> Add / remove the storage listener. Replaces <code>destroy()</code>.</td></tr>
         <tr><td>persist, loadSaved, parseTodos</td><td><span class="pill priv">private</span> Storage I/O.</td></tr>
         <tr><td>handleStorageEvent</td><td><span class="pill priv">private</span> Syncs with other tabs.</td></tr>
       </table>
     </div>
     <div class="card k-todo">
       <div class="box-title"><span class="dot"></span><h3>createTodo(input)</h3></div>
-      <p style="font-size:.88rem;color:var(--muted)">Not exported. Only the store can create todos, so no outside code can construct an invalid one.</p>
+      <p style="font-size:.88rem;color:var(--muted)">Not exported. Only the store can create todos, so no outside code can construct an invalid one. A todo is plain data with no methods: to change one, call <code>todos.update()</code>.</p>
       <table>
         <tr><th>Name</th><th>What it does</th></tr>
         <tr><td>id, name, done</td><td><span class="pill pub">public</span> Plain data, read it freely.</td></tr>
         <tr><td>createdAt, updatedAt</td><td><span class="pill pub">public</span> ISO strings.</td></tr>
-        <tr><td>rename(name)</td><td><span class="pill pub">public</span> Returns a <b>new</b> todo, or <code>this</code> if the name didn't change.</td></tr>
-        <tr><td>toggle()</td><td><span class="pill pub">public</span> Returns a <b>new</b> todo.</td></tr>
-        <tr><td>parseName</td><td><span class="pill priv">private</span> Trims the name; empty → <code>EmptyNameError</code>.</td></tr>
+        <tr><td>parseName</td><td><span class="pill priv">private</span> Trims the name; empty → <code>null</code>.</td></tr>
         <tr><td>isValid, isIsoDate</td><td><span class="pill priv">private</span> Guard against corrupt data.</td></tr>
       </table>
       <pre>// Invariant: if you hold a todo,
 // it is valid. Always.
 createTodo({ name: "  " })
-// → throws EmptyNameError</pre>
+// → null</pre>
     </div>
     <div class="card k-ui">
       <div class="box-title"><span class="dot"></span><h3>mountTodosUI(root, todos)</h3></div>
@@ -303,8 +298,6 @@ createTodo({ name: "  " })
         <tr><td>filter</td><td><span class="pill priv">private</span> UI state: selected tab.</td></tr>
         <tr><td>editing</td><td><span class="pill priv">private</span> UI state: <code>{ id, invalid }</code> or <code>null</code>.</td></tr>
       </table>
-      <div class="box-title k-err" style="margin-top:14px"><span class="dot"></span><h3>EmptyNameError</h3></div>
-      <p style="font-size:.88rem;color:var(--muted)">Exported error class. Business rule failures become <b>typed errors</b> the UI can recognize with <code>instanceof</code>.</p>
     </div>
   </div>
 </section>
@@ -340,16 +333,17 @@ createTodo({ name: "  " })
   <div class="grid g2">
     <div class="card concept">
       <h3>Encapsulation with closures</h3>
-      <p><code>items</code> is a <code>let</code> inside <code>createTodoStore</code>. The returned functions can see it; nothing else can. You can't do <code>store.items.push(...)</code> and skip saving, because the store never gives you that door.</p>
+      <p><code>items</code> is a <code>let</code> inside <code>createTodos</code>. The returned functions can see it; nothing else can. You can't do <code>store.items.push(...)</code> and skip saving, because the store never gives you that door.</p>
       <pre>function createCounter() {
   let n = 0;                // private
   return { inc: () => ++n };// public
 }</pre>
     </div>
     <div class="card concept">
-      <h3>Immutable value objects</h3>
-      <p><code>todo.toggle()</code> never changes the todo. It returns a <b>new</b> one, and the store swaps it into a <b>new</b> array. Old references stay valid and unchanged, and "did anything change?" is just <code>next === current</code>.</p>
-      <pre>const next = current.toggle();
+      <h3>Immutability</h3>
+      <p><code>update()</code> never edits a todo in place. It clones it with <code>structuredClone</code>, applies the changes, and swaps the copy into a <b>new</b> array. Old references stay unchanged, and if nothing actually changed, it stops before saving.</p>
+      <pre>const next = structuredClone(current);
+next.done = true;
 items = items.map(t =&gt; t === current ? next : t);</pre>
     </div>
     <div class="card concept">
@@ -362,12 +356,32 @@ items = items.map(t =&gt; t === current ? next : t);</pre>
       <pre>event → store.action() → commit → notify → render()</pre>
     </div>
     <div class="card concept">
-      <h3>Validate at the boundary, trust inside</h3>
-      <p>Every todo goes through <code>createTodo</code>, whether it's new, edited or loaded from storage. Bad data from storage is rejected in <code>parseTodos</code>. After that, nothing downstream re-checks it.</p>
+      <h3>Check data once, where it comes in</h3>
+      <p>Data enters the store in only a few places: a new name from the form, an edit, and todos loaded from storage or sent by another tab. Each of those is checked as it comes in. New and loaded todos go through <code>createTodo</code>, and edited names go through <code>parseName</code>. Once a todo is in <code>items</code>, it's known to be valid, so nothing else in the code checks it again.</p>
     </div>
     <div class="card concept">
-      <h3>Typed errors as signals</h3>
-      <p>An empty name is an <i>expected</i> user mistake, so it gets its own class. The UI catches only <code>EmptyNameError</code> and lets any other error bubble up. Catching everything would hide real bugs.</p>
+      <h3>Parse, don't trust stored data</h3>
+      <p>localStorage is outside the app's control. A user can open DevTools and edit it, an old version of the app may have saved a different shape, or the JSON may be cut short. So every saved todo goes back through <code>createTodo</code> when it's loaded. If anything is invalid (bad JSON, a missing field, an empty name, duplicate ids), <code>parseTodos</code> rejects the whole list instead of letting bad data in.</p>
+      <pre>JSON.parse(raw).map(createTodo)
+// any null or duplicate id → reject</pre>
+    </div>
+    <div class="card concept">
+      <h3>Keeping tabs in sync</h3>
+      <p>With the app open in two tabs, each tab has its own copy of the todos in memory. When one tab saves, the browser fires a <code>"storage"</code> event in the <i>other</i> tabs. The store parses the new value, replaces its memory and calls <code>notify()</code>, so the UI re-renders. It never saves that data back, which is what stops the tabs from bouncing changes back and forth forever. The store only listens while someone is subscribed.</p>
+      <pre>tab B: setItem → "storage" event in tab A
+tab A: parse → items = next → notify()</pre>
+    </div>
+    <div class="card concept">
+      <h3>Storage full or unavailable</h3>
+      <p>Saving can fail: the storage quota is full, or the browser blocks storage (some private modes, strict privacy settings). <code>persist()</code> catches that and carries on. The todos in memory are still the source of truth, so the app keeps working normally for this visit. Changes just won't survive a reload.</p>
+      <pre>try { localStorage.setItem(key, json); }
+catch { /* keep running from memory */ }</pre>
+    </div>
+    <div class="card concept">
+      <h3>Templates over string HTML</h3>
+      <p>Each row is made by cloning a <code>&lt;template&gt;</code> from the page and filling it with <code>textContent</code>, never <code>innerHTML</code>. Whatever the user types is shown as plain text, so a todo named <code>&lt;img src=x onerror=alert(1)&gt;</code> appears exactly like that instead of running as code. This matters even more because stored data can be edited by hand.</p>
+      <pre>const row = template.content.firstElementChild.cloneNode(true);
+row.querySelector('[data-role="name"]').textContent = todo.name;</pre>
     </div>
     <div class="card concept">
       <h3>Composition root</h3>
@@ -375,7 +389,7 @@ items = items.map(t =&gt; t === current ? next : t);</pre>
     </div>
     <div class="card concept">
       <h3>Small public surface</h3>
-      <p>The store exposes 8 functions. <code>createTodo</code> isn't exported at all. Each thing you <i>don't</i> export is something you're free to change later without breaking anyone.</p>
+      <p>The store exposes 6 functions, and one <code>update()</code> covers both renaming and toggling. <code>createTodo</code> isn't exported at all. Each thing you <i>don't</i> export is something you're free to change later without breaking anyone.</p>
     </div>
   </div>
 </section>
@@ -392,21 +406,22 @@ const scenarios = [
     lesson: "Construction order matters: the store exists before the UI, because the UI needs a store to be given. That's main.js acting as composition root.",
     frames: [
       [0, L.main, "main.js (module runs)", "src/main.js:4", "The browser runs the module script. This is the only place objects get created and wired together."],
-      [1, L.store, "createTodoStore()", "src/todos.js:4", "A factory function. Its local variables become the store's private state."],
-      [2, L.store, "loadSaved()", "src/todos.js:86", "Reads whatever a previous visit saved."],
-      [3, L.browser, "localStorage.getItem(\"todos\")", "src/todos.js:87", "Returns a JSON string, or null on the very first visit (→ empty list)."],
-      [3, L.store, "parseTodos(raw)", "src/todos.js:101", "JSON.parse, then turn every plain object into a real todo. Duplicate ids → reject everything."],
-      [4, L.todo, "createTodo(data) × n", "src/todos.js:145", "Each saved object is re-validated. Corrupt data throws, parseTodos catches and returns null, loadSaved wipes the key."],
-      [1, L.browser, "window.addEventListener(\"storage\", …)", "src/todos.js:8", "Start listening for other tabs. Covered in the 'Other tab' scenario."],
-      [1, L.store, "← returns { list, summary, add, … }", "src/todos.js:133", "Only the public API leaves the closure."],
-      [1, L.ui, "mountTodosUI(document.body, todos)", "src/todos-ui.js:18", "The store is injected. The UI queries its DOM elements once and keeps them in an object."],
-      [2, L.browser, "form / radio addEventListener(…)", "src/todos-ui.js:47", "Registers handlers. Nothing runs yet. These fire later on user input."],
-      [2, L.store, "todos.subscribe(listener)", "src/todos-ui.js:189", "The UI asks to be told about every store change. The listener clears edit mode and re-renders."],
-      [2, L.ui, "render()", "src/todos-ui.js:105", "First paint."],
-      [3, L.store, "todos.summary()", "src/todos.js:27", "Counts for the three cards."],
-      [3, L.store, "todos.list(filter)", "src/todos.js:15", "Only the todos the current tab should show."],
-      [3, L.ui, "renderRow(todo) × n", "src/todos-ui.js:119", "Clone the <template>, fill text, attach row-level handlers (toggle, edit, delete)."],
-      [3, L.ui, "renderEmptyState()", "src/todos-ui.js:171", "If nothing is visible, choose the right message for the situation."],
+      [1, L.store, "createTodos()", "src/todos.js:3", "A factory function. Its local variables become the store's private state."],
+      [2, L.store, "loadSaved()", "src/todos.js:90", "Reads whatever a previous visit saved."],
+      [3, L.browser, "localStorage.getItem(\"todos\")", "src/todos.js:91", "Returns a JSON string, or null on the very first visit (→ empty list)."],
+      [3, L.store, "parseTodos(raw)", "src/todos.js:101", "JSON.parse, then turn every plain object into a validated todo. Any invalid todo or duplicate id → reject everything."],
+      [4, L.todo, "createTodo(data) × n", "src/todos.js:137", "Each saved object is re-validated. Invalid → null, parseTodos returns null, loadSaved wipes the key."],
+      [1, L.store, "← returns { list, summary, add, … }", "src/todos.js:134", "Only the public API leaves the closure. No storage listener yet: nobody has subscribed."],
+      [1, L.ui, "mountTodosUI(document.body, todos)", "src/todos-ui.js:16", "The store is injected. The UI queries its DOM elements once and keeps them in an object."],
+      [2, L.browser, "form / radio addEventListener(…)", "src/todos-ui.js:45", "Registers handlers. Nothing runs yet. These fire later on user input."],
+      [2, L.store, "todos.subscribe(listener)", "src/todos-ui.js:182", "The UI asks to be told about every store change. The listener clears edit mode and re-renders."],
+      [3, L.store, "startSync()", "src/todos.js:62", "First subscriber, so the store starts syncing: it reloads from storage to catch up on anything written meanwhile…"],
+      [4, L.browser, "window.addEventListener(\"storage\", …)", "src/todos.js:64", "…and starts listening for other tabs. Covered in the 'Other tab' scenario. The last unsubscribe would remove it."],
+      [2, L.ui, "render()", "src/todos-ui.js:97", "First paint."],
+      [3, L.store, "todos.summary()", "src/todos.js:15", "Counts for the three cards."],
+      [3, L.store, "todos.list(filter)", "src/todos.js:7", "Only the todos the current tab should show."],
+      [3, L.ui, "renderRow(todo) × n", "src/todos-ui.js:111", "Clone the <template>, fill text, attach row-level handlers (toggle, edit, delete)."],
+      [3, L.ui, "renderEmptyState()", "src/todos-ui.js:164", "If nothing is visible, choose the right message for the situation."],
     ],
   },
   {
@@ -414,72 +429,73 @@ const scenarios = [
     intro: "User types 'Buy milk' and presses Add.",
     lesson: "Notice the UI does not add a <li> itself. It asks the store, and the new row appears because the store notified and render() rebuilt the list. That's one-way data flow.",
     frames: [
-      [0, L.browser, "form \"submit\" event", "src/todos-ui.js:47", "preventDefault() stops the browser from reloading the page."],
-      [1, L.store, "todos.add(\"Buy milk\")", "src/todos.js:32", "UI → store. The UI passes the raw string; validation is not its job."],
-      [2, L.todo, "createTodo({ name })", "src/todos.js:145", "Fills in id (crypto.randomUUID), done:false, timestamps."],
-      [3, L.todo, "parseName(rawName)", "src/todos.js:173", "Trim. Empty? Throw EmptyNameError (see 'Empty name' scenario)."],
-      [3, L.todo, "isValid(data)", "src/todos.js:179", "Shape check. Always true for new todos; mostly matters for loaded data."],
-      [2, L.store, "items = [...items, todo]", "src/todos.js:33", "A new array, not push(). The old array is never mutated."],
-      [2, L.store, "commit()", "src/todos.js:67", "The single exit for every successful change: save, then tell everyone."],
-      [3, L.store, "persist()", "src/todos.js:78", ""],
-      [4, L.browser, "localStorage.setItem(\"todos\", JSON)", "src/todos.js:80", "Wrapped in try/catch: if storage is full or blocked the app keeps working in memory."],
-      [3, L.store, "notify()", "src/todos.js:72", "Calls every subscriber. Iterates a copy so a listener can unsubscribe safely."],
-      [4, L.ui, "listener → editing = null", "src/todos-ui.js:190", ""],
-      [4, L.ui, "render()", "src/todos-ui.js:105", "Rebuilds counters and list from scratch. 'Buy milk' appears now."],
-      [0, L.ui, "back in submit handler", "src/todos-ui.js:57", "add() returned normally, so: clear the input, hide any error, keep focus for the next todo."],
+      [0, L.browser, "form \"submit\" event", "src/todos-ui.js:45", "preventDefault() stops the browser from reloading the page."],
+      [1, L.store, "todos.add(\"Buy milk\")", "src/todos.js:20", "UI → store. The UI passes the raw string; validation is not its job."],
+      [2, L.todo, "createTodo({ name })", "src/todos.js:137", "Fills in id (crypto.randomUUID), done:false, timestamps."],
+      [3, L.todo, "parseName(rawName)", "src/todos.js:153", "Trim. Empty? Return null (see 'Empty name' scenario)."],
+      [3, L.todo, "isValid(todo)", "src/todos.js:158", "Shape check. Always true for new todos; mostly matters for loaded data."],
+      [2, L.store, "items = [...items, todo]", "src/todos.js:23", "A new array, not push(). The old array is never mutated."],
+      [2, L.store, "commit()", "src/todos.js:71", "The single exit for every successful change: save, then tell everyone."],
+      [3, L.store, "persist()", "src/todos.js:82", ""],
+      [4, L.browser, "localStorage.setItem(\"todos\", JSON)", "src/todos.js:84", "Wrapped in try/catch: if storage is full or blocked the app keeps working in memory."],
+      [3, L.store, "notify()", "src/todos.js:76", "Calls every subscriber. Iterates a copy so a listener can unsubscribe safely."],
+      [4, L.ui, "listener → editing = null", "src/todos-ui.js:183", ""],
+      [4, L.ui, "render()", "src/todos-ui.js:97", "Rebuilds counters and list from scratch. 'Buy milk' appears now."],
+      [1, L.store, "← returns true", "src/todos.js:25", ""],
+      [0, L.ui, "back in submit handler", "src/todos-ui.js:52", "add() returned true, so: clear the input, hide any error, keep focus for the next todo."],
     ],
   },
   {
     id: "empty", label: "Add with empty name",
     intro: "User presses Add with only spaces in the input.",
-    lesson: "The rule (names can't be empty) lives in the domain. The UI only decides how to show it. If the rule ever changes, the UI doesn't.",
+    lesson: "The rule (names can't be empty) lives in the store. The UI only decides how to show it. And because an empty name is a normal result (false), not an exception, the UI needs no try/catch and no error class.",
     frames: [
-      [0, L.browser, "form \"submit\" event", "src/todos-ui.js:47", ""],
-      [1, L.store, "todos.add(\"   \")", "src/todos.js:32", ""],
-      [2, L.todo, "createTodo({ name: \"   \" })", "src/todos.js:145", ""],
-      [3, L.err, "parseName → throw EmptyNameError", "src/todos.js:175", "Trimmed to \"\". Throwing unwinds the stack immediately: nothing below runs."],
-      [2, L.err, "✕ items unchanged, commit() never runs", "src/todos.js:33", "Because the throw happened before the assignment, there's no half-finished state to clean up."],
-      [0, L.ui, "catch (error)", "src/todos-ui.js:51", "instanceof EmptyNameError? Yes: an expected user mistake. Anything else would be rethrown."],
-      [1, L.ui, "setFormInvalid(true)", "src/todos-ui.js:39", "Sets aria-invalid and shows the message, so screen readers announce it too."],
-      [1, L.ui, "formInput.focus()", "src/todos-ui.js:54", "No render() call: the store didn't change, so nobody was notified."],
+      [0, L.browser, "form \"submit\" event", "src/todos-ui.js:45", ""],
+      [1, L.store, "todos.add(\"   \")", "src/todos.js:20", ""],
+      [2, L.todo, "createTodo({ name: \"   \" })", "src/todos.js:137", ""],
+      [3, L.todo, "parseName → null", "src/todos.js:155", "Trimmed to \"\", so there's no name."],
+      [2, L.todo, "← returns null", "src/todos.js:147", "Not a valid todo."],
+      [1, L.err, "✕ return false: items unchanged, commit() never runs", "src/todos.js:22", "The check happens before the assignment, so there's no half-finished state to clean up."],
+      [0, L.ui, "if (!todos.add(…))", "src/todos-ui.js:47", "A plain if. Any real bug would still throw and bubble up on its own."],
+      [1, L.ui, "setFormInvalid(true)", "src/todos-ui.js:37", "Sets aria-invalid and shows the message, so screen readers announce it too."],
+      [1, L.ui, "formInput.focus()", "src/todos-ui.js:49", "No render() call: the store didn't change, so nobody was notified."],
     ],
   },
   {
     id: "toggle", label: "Toggle done",
     intro: "User checks the checkbox next to a todo.",
-    lesson: "replace() is the shared path for rename and toggle: find it, ask the todo for a new version, swap it in, commit. Write the mechanics once and give every action a one-liner.",
+    lesson: "update() is the one path for rename and toggle: find it, clone it, apply the changes, swap it in, commit. Write the mechanics once and every change is a one-liner.",
     frames: [
-      [0, L.browser, "checkbox \"change\" event", "src/todos-ui.js:136", "Handler was attached in renderRow, closing over this row's todo.id."],
-      [1, L.store, "todos.toggle(id)", "src/todos.js:41", ""],
-      [2, L.store, "replace(id, t => t.toggle())", "src/todos.js:56", "Takes a function describing the change. Unknown id → silently return."],
-      [3, L.todo, "current.toggle()", "src/todos.js:164", "The todo decides how it changes. The store just asks."],
-      [4, L.todo, "createTodo({ ...data, done: !done })", "src/todos.js:165", "A brand-new todo with a fresh updatedAt. The old one is untouched."],
-      [3, L.store, "items = items.map(swap)", "src/todos.js:63", "New array with the new todo in place of the old one."],
-      [3, L.store, "commit()", "src/todos.js:67", ""],
-      [4, L.browser, "persist() → setItem", "src/todos.js:80", ""],
-      [4, L.store, "notify()", "src/todos.js:72", ""],
-      [5, L.ui, "render()", "src/todos-ui.js:105", "Counters update. On the 'Pending' tab the row disappears, because list('pending') no longer includes it."],
+      [0, L.browser, "checkbox \"change\" event", "src/todos-ui.js:127", "Handler was attached in renderRow, closing over this row's todo."],
+      [1, L.store, "todos.update(id, { done: !todo.done })", "src/todos.js:28", "Unknown id → silently return."],
+      [2, L.store, "structuredClone(current)", "src/todos.js:32", "A copy to change. The old todo is untouched."],
+      [2, L.store, "next.done = …", "src/todos.js:37", "Apply the change. Nothing different from current? Stop: no save, no re-render."],
+      [2, L.store, "next.updatedAt = now", "src/todos.js:40", ""],
+      [2, L.store, "items = items.map(swap)", "src/todos.js:41", "New array with the new todo in place of the old one."],
+      [2, L.store, "commit()", "src/todos.js:71", ""],
+      [3, L.browser, "persist() → setItem", "src/todos.js:84", ""],
+      [3, L.store, "notify()", "src/todos.js:76", ""],
+      [4, L.ui, "render()", "src/todos-ui.js:97", "Counters update. On the 'Pending' tab the row disappears, because list('pending') no longer includes it."],
     ],
   },
   {
     id: "edit", label: "Edit a todo",
     intro: "User clicks ✎, changes the text, and presses Enter.",
-    lesson: "Edit mode is pure UI state (editing = { id, invalid }). The store only learns about the edit at the very end, when rename() is called.",
+    lesson: "Edit mode is pure UI state (editing = { id, invalid }). The store only learns about the edit at the very end, when update() is called.",
     frames: [
-      [0, L.browser, "edit button \"click\"", "src/todos-ui.js:138", ""],
-      [1, L.ui, "startEdit(todo)", "src/todos-ui.js:72", "editing = { id, invalid: false }. UI state only; the store is not involved."],
-      [2, L.ui, "render()", "src/todos-ui.js:105", "renderRow sees editing.id === todo.id and adds the 'editing' class, which swaps to the text input."],
-      [2, L.ui, "input.focus(); input.select()", "src/todos-ui.js:81", ""],
-      [0, L.browser, "keydown \"Enter\"", "src/todos-ui.js:142", "isComposing guard: ignore Enter while typing with an IME (e.g. Japanese input)."],
-      [1, L.ui, "saveEdit(row, value)", "src/todos-ui.js:92", ""],
-      [2, L.store, "todos.rename(id, value)", "src/todos.js:37", ""],
-      [3, L.store, "replace(id, t => t.rename(value))", "src/todos.js:56", ""],
-      [4, L.todo, "current.rename(value)", "src/todos.js:159", "Same name after trimming? Return `this`, so replace() sees nothing changed and stops. No save, no re-render."],
-      [5, L.todo, "createTodo({ ...data, name })", "src/todos.js:162", "Otherwise: a new todo."],
-      [4, L.store, "commit() → persist() → notify()", "src/todos.js:67", ""],
-      [5, L.ui, "listener: editing = null; render()", "src/todos-ui.js:190", "The re-render rebuilds the list in read mode with the new name."],
-      [2, L.ui, "cancelEdit(row)", "src/todos-ui.js:87", "Back in saveEdit. The row is already detached; this is harmless cleanup."],
-      [0, L.browser, "alt: Escape or blur", "src/todos-ui.js:145", "cancelEdit(row) only. It flips one CSS class and does not re-render, so a button being clicked isn't destroyed mid-click."],
+      [0, L.browser, "edit button \"click\"", "src/todos-ui.js:131", ""],
+      [1, L.ui, "startEdit(todo)", "src/todos-ui.js:67", "editing = { id, invalid: false }. UI state only; the store is not involved."],
+      [2, L.ui, "render()", "src/todos-ui.js:97", "renderRow sees editing.id === todo.id and adds the 'editing' class, which swaps to the text input."],
+      [2, L.ui, "input.focus(); input.select()", "src/todos-ui.js:76", ""],
+      [0, L.browser, "keydown \"Enter\"", "src/todos-ui.js:133", "isComposing guard: ignore Enter while typing with an IME (e.g. Japanese input)."],
+      [1, L.ui, "saveEdit(row, value)", "src/todos-ui.js:87", ""],
+      [2, L.store, "todos.update(id, { name: value })", "src/todos.js:28", ""],
+      [3, L.todo, "parseName(value)", "src/todos.js:34", "Empty? Return false: the UI marks the input invalid and stays in edit mode."],
+      [3, L.store, "same name and done?", "src/todos.js:38", "Same name after trimming → return true with nothing changed. No save, no re-render."],
+      [3, L.store, "commit() → persist() → notify()", "src/todos.js:71", "Otherwise: swap in the edited copy and commit."],
+      [4, L.ui, "listener: editing = null; render()", "src/todos-ui.js:183", "The re-render rebuilds the list in read mode with the new name."],
+      [2, L.ui, "cancelEdit(row)", "src/todos-ui.js:82", "Back in saveEdit. The row is already detached; this is harmless cleanup."],
+      [0, L.browser, "alt: Escape or blur", "src/todos-ui.js:144", "cancelEdit(row) only. It flips one CSS class and does not re-render, so a button being clicked isn't destroyed mid-click."],
     ],
   },
   {
@@ -487,14 +503,14 @@ const scenarios = [
     intro: "User clicks ✕ on a row.",
     lesson: "Every mutating action ends in commit(). One choke point means persistence and notification can never be forgotten.",
     frames: [
-      [0, L.browser, "remove button \"click\"", "src/todos-ui.js:137", ""],
-      [1, L.store, "todos.remove(id)", "src/todos.js:45", ""],
-      [2, L.store, "items.some(t => t.id === id)", "src/todos.js:46", "Guard: unknown id → return early, no pointless save or render."],
-      [2, L.store, "items = items.filter(…)", "src/todos.js:47", "New array without that todo."],
-      [2, L.store, "commit()", "src/todos.js:67", ""],
-      [3, L.browser, "persist() → setItem", "src/todos.js:80", ""],
-      [3, L.store, "notify()", "src/todos.js:72", ""],
-      [4, L.ui, "render()", "src/todos-ui.js:105", "If that was the last one, renderEmptyState shows 'Nothing to do'."],
+      [0, L.browser, "remove button \"click\"", "src/todos-ui.js:130", ""],
+      [1, L.store, "todos.remove(id)", "src/todos.js:46", ""],
+      [2, L.store, "items.some(t => t.id === id)", "src/todos.js:47", "Guard: unknown id → return early, no pointless save or render."],
+      [2, L.store, "items = items.filter(…)", "src/todos.js:48", "New array without that todo."],
+      [2, L.store, "commit()", "src/todos.js:71", ""],
+      [3, L.browser, "persist() → setItem", "src/todos.js:84", ""],
+      [3, L.store, "notify()", "src/todos.js:76", ""],
+      [4, L.ui, "render()", "src/todos-ui.js:97", "If that was the last one, renderEmptyState shows 'Nothing to do'."],
     ],
   },
   {
@@ -502,11 +518,11 @@ const scenarios = [
     intro: "User clicks the 'Done' tab.",
     lesson: "Not every event touches the store. The filter is view state, so the UI handles it alone and just re-reads list('done').",
     frames: [
-      [0, L.browser, "radio \"change\" event", "src/todos-ui.js:65", ""],
-      [1, L.ui, "filter = \"done\"", "src/todos-ui.js:67", "Private UI variable. The store never stores it."],
-      [1, L.ui, "render()", "src/todos-ui.js:105", "Called directly: no store change, so no notify."],
-      [2, L.store, "todos.list(\"done\")", "src/todos.js:15", "Read-only query. Validates the filter name, then filters."],
-      [2, L.ui, "renderEmptyState()", "src/todos-ui.js:171", "No done todos? Show 'Nothing done yet', a message picked from the current filter."],
+      [0, L.browser, "radio \"change\" event", "src/todos-ui.js:60", ""],
+      [1, L.ui, "filter = \"done\"", "src/todos-ui.js:62", "Private UI variable. The store never stores it."],
+      [1, L.ui, "render()", "src/todos-ui.js:97", "Called directly: no store change, so no notify."],
+      [2, L.store, "todos.list(\"done\")", "src/todos.js:7", "Read-only query. Validates the filter name, then filters."],
+      [2, L.ui, "renderEmptyState()", "src/todos-ui.js:164", "No done todos? Show 'Nothing done yet', a message picked from the current filter."],
     ],
   },
   {
@@ -514,16 +530,16 @@ const scenarios = [
     intro: "The app is open in two tabs. In tab B the user adds a todo. Here's what runs in tab A.",
     lesson: "The store re-uses notify() but not commit(). Data from another tab is accepted and broadcast, never written back, so the two tabs can't ping-pong forever.",
     frames: [
-      [0, L.browser, "window \"storage\" event", "src/todos.js:8", "Browsers fire this only in other tabs of the same origin, never in the tab that wrote."],
-      [1, L.store, "handleStorageEvent(event)", "src/todos.js:113", ""],
-      [2, L.store, "guards: storageArea, key", "src/todos.js:114", "Ignore sessionStorage and unrelated keys. key === null means storage.clear() → treat as empty list."],
-      [2, L.store, "parseTodos(event.newValue)", "src/todos.js:121", "Same validation as on load: never trust data from outside."],
-      [3, L.todo, "createTodo(data) × n", "src/todos.js:145", ""],
-      [2, L.err, "alt: invalid → persist() and return", "src/todos.js:123", "'Heal': overwrite the corrupt value with our good in-memory copy."],
-      [2, L.store, "JSON.stringify(next) === …(items)?", "src/todos.js:128", "Nothing really changed? Stop here, no re-render."],
-      [2, L.store, "items = next", "src/todos.js:129", "Replace memory wholesale."],
-      [2, L.store, "notify()  (no persist!)", "src/todos.js:130", "Skipping persist is what prevents an infinite cross-tab loop."],
-      [3, L.ui, "listener: editing = null; render()", "src/todos-ui.js:190", "Tab A now shows tab B's todo. Any half-typed edit in tab A is closed rather than rebuilt in a stale state."],
+      [0, L.browser, "window \"storage\" event", "src/todos.js:64", "Registered by startSync() when the UI subscribed. Browsers fire this only in other tabs of the same origin, never in the tab that wrote."],
+      [1, L.store, "handleStorageEvent(event)", "src/todos.js:114", ""],
+      [2, L.store, "guards: storageArea, key", "src/todos.js:115", "Ignore sessionStorage and unrelated keys. key === null means storage.clear() → treat as empty list."],
+      [2, L.store, "parseTodos(event.newValue)", "src/todos.js:122", "Same validation as on load: never trust data from outside."],
+      [3, L.todo, "createTodo(data) × n", "src/todos.js:137", ""],
+      [2, L.err, "alt: invalid → persist() and return", "src/todos.js:124", "'Heal': overwrite the corrupt value with our good in-memory copy."],
+      [2, L.store, "JSON.stringify(next) === …(items)?", "src/todos.js:129", "Nothing really changed? Stop here, no re-render."],
+      [2, L.store, "items = next", "src/todos.js:130", "Replace memory wholesale."],
+      [2, L.store, "notify()  (no persist!)", "src/todos.js:131", "Skipping persist is what prevents an infinite cross-tab loop."],
+      [3, L.ui, "listener: editing = null; render()", "src/todos-ui.js:183", "Tab A now shows tab B's todo. Any half-typed edit in tab A is closed rather than rebuilt in a stale state."],
     ],
   },
 ];
