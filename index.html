@@ -70,15 +70,15 @@
         
         <section class="grid" id="overview">
             <div>
-                <strong id="total">00</strong>
+                <strong id="counter-total">00</strong>
                 <small>Tasks</small>
             </div>
             <div>
-                <strong id="to-do">00</strong>
+                <strong id="counter-to-do">00</strong>
                 <small>To do</small>
             </div>
             <div>
-                <strong id="done">00</strong>
+                <strong id="counter-done">00</strong>
                 <small>Done</small>
             </div>
         </section>
@@ -92,6 +92,7 @@
                     placeholder="Add new task" 
                     aria-label="Add new task"
                     required
+                    autofocus
                 >
                 <button type="submit" id="addTask">Add</button>
             </fieldset>
@@ -115,9 +116,37 @@
             <div id="empty-state" class="">
                 <strong>No task yet</strong>
                 <p>Add your first task to start.</p>
-            </div>                
+            </div> 
+
+            <div id="empty-results" class="hidden">
+                <strong>Empty results</strong>
+                <p>Add your first task to start.</p>
+            </div> 
            
         </section>
+
+        <template id="task-row">
+            <div class="task-line">
+                <div class="wrapperLeft">
+                    <input type="checkbox" name="description" id="description">
+                    <label for="description">Label</label>
+                </div>
+                <div class="wrapperRight">
+                    <button id="edit" class="outline" aria-label="edit">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button id="delete" class="outline" aria-label="delete">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                    <button id="save" class="outline hidden" aria-label="save">
+                        Save
+                    </button>
+                    <button id="cancel" class="outline hidden" aria-label="cancel">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </template>
         
     </main>
 
@@ -128,3 +157,4 @@
     <script src="script.js"></script>
 </body>
 </html>
+

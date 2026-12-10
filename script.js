@@ -1,8 +1,11 @@
 // Objeto -> Tarefas
-function Task(description, done = false) {
-    this.description = description;
-    this.done = done;
-    this.id = getId()
+class Task {
+    constructor(description, done = false, show=true) {
+        this.description = description;
+        this.done = done;
+        this.id = getId();
+        this.show = show
+    }
 }
 
 // Gera ID
@@ -10,24 +13,19 @@ function getId() {
   return crypto.randomUUID();
 }
 
-// Tarefas testes
-const test1 = new Task("Cortar o cabelo");
-const test2 = new Task("Comprar maça e banana");
-const test3 = new Task("Limpar a casa");
-
 //Array de tarefas
-const taskList = [test1, test2, test3]
+const taskList = [];
 
 
 // OVERVIEW
 function updateOverview() {
-    const total = document.querySelector("#total");
+    const total = document.querySelector("#counter-total");
     total.textContent = taskList.length;
 
-    const toDo = document.querySelector("#to-do");
+    const toDo = document.querySelector("#counter-to-do");
     toDo.textContent = taskList.filter((task) => task.done == false).length;
 
-    const done = document.querySelector("#done");
+    const done = document.querySelector("#counter-done");
     done.textContent = taskList.filter((task) => task.done == true).length;
 }
 
@@ -55,17 +53,6 @@ function isEmptyState() {
     }   
 }
 
-
-// HISTÓRICO
-
-// Mostra as tarefas já registradas
-function printArray(array) {
-    for (let task of array){
-        showTask(task)
-    }
-}
-
-
 // CRIAR TAREFAS
 
 // Pegar descrição da tarefa 
@@ -84,60 +71,38 @@ function createTask() {
 
 // Mostrar nova tarefa na UI
 function showTask(obj) {
-    const newTask = obj;
+
     const list = document.querySelector("#task-list");
-    
-    // Adiciona nova linha na lista
-    const item = document.createElement("div");
-    item.classList.add("task-line")
-    item.id = `item-${newTask.id}`;
-    
-    // Wrapper
-    const wrapperLeft = document.createElement("div");
-    wrapperLeft.classList.add("wrapperLeft")
-    
-        //Checkbox
-        const input = document.createElement("input");
-        input.type = "checkbox";
-        input.id = `${newTask.id}`;
-            
-        //Label
-        const label = document.createElement("label");
-        label.htmlFor = `label-${newTask.id}`;
-        label.textContent = newTask.description;
-                
-    // Wrapper
-    const wrapperRight = document.createElement("div");
-    wrapperRight.classList.add("wrapperRight")
-    
-        const edit = document.createElement("button");
-        edit.classList.add("outline")
-        edit.ariaLabel = "edit";
-        edit.id = `edit-${newTask.id}`
+    const newTask = obj;
+    const template = document.querySelector("#task-row");
 
-        const editIcon = document.createElement("i");
-        editIcon.classList.add("fa-regular");
-        editIcon.classList.add("fa-pen-to-square");
-        
-        edit.appendChild(editIcon);
-        
-        const del = document.createElement("button");
-        del.classList.add("outline")
-        del.ariaLabel = "delete";
-        del.id = `del-${newTask.id}`
-        
-        const delIcon = document.createElement("i");
-        delIcon.classList.add("fa-regular");
-        delIcon.classList.add("fa-trash-can");
-        
-        del.appendChild(delIcon);
+    const clone = document.importNode(template.content, true);
+
+    let taskLine = clone.querySelector(".task-line")
+
+    taskLine.id = `item-${newTask.id}`;
     
-    wrapperLeft.append(input, label); 
-    wrapperRight.append(edit, del); 
-    item.append(wrapperLeft, wrapperRight);
-    list.append(item);
+    let label = clone.querySelector("div.wrapperLeft label");
+    label.htmlFor = `${newTask.id}`;
+    label.textContent = newTask.description;
+    
+    let input = clone.querySelector("div.wrapperLeft input");
+    input.id = `${newTask.id}`;
+
+    let edit = clone.querySelector("div.wrapperRight button#edit");
+    edit.id = `edit-${newTask.id}`;
+
+    let del = clone.querySelector("div.wrapperRight button#delete");
+    del.id = `del-${newTask.id}`;
+
+    let save = clone.querySelector("div.wrapperRight button#save");
+    save.id = `save-${newTask.id}`;
+
+    let cancel = clone.querySelector("div.wrapperRight button#cancel");
+    cancel.id = `cancel-${newTask.id}`;
+
+    list.appendChild(clone);
 }
-
 
 // Cria e adiciona tarefa na lista 
 function createShowTask(){
@@ -181,14 +146,21 @@ function removeFromList(item) {
 
 // INICIALIZAÇÃO
 
-// Carrega as tarefas do histórico
-printArray(taskList);
+function print(array) {
+    for (let item of array) {
+        showTask(item)
+    }
+}
+
+print(taskList)
+
 
 // 
-isEmptyState()
 
 // Atualiza os contadores
 updateOverview();
+filterList()
+isEmptyState()
 
 // Quando clica no botão, cria e mostra a tarefa
 const form = document.querySelector("#addNewTask");
@@ -197,6 +169,7 @@ form.addEventListener("submit", (event) => {
     createShowTask();
     const input = document.querySelector("#input-task");
     input.value = "";
+    input.focus();
 });
 
 // Adiciona evento a cada um dos checkboxes
@@ -211,10 +184,10 @@ document.addEventListener("change", (event) => {
         
         // Conclui/volta a tarefa
         task.done = checkbox.checked;
-
-        console.log(idCheckbox, task.description, task.done);
         
         updateOverview();
+        filterList()
+
     }
 })
 
@@ -233,5 +206,168 @@ document.addEventListener("click", (event) => {
 
         updateOverview();
         isEmptyState()
+        filterList()
+    }
+})
+
+
+function filterList() {
+    const itemsDiv = document.querySelectorAll(".task-line");
+    
+    const radioAll = document.querySelector("#all");
+    const radioDone = document.querySelector("#done");
+    const radioTodo = document.querySelector("#to-do");
+
+    const tasksDone = taskList.filter((task) => task.done === true);
+    const idTasksDone = tasksDone.map((task) => task.id);
+
+    const tasksTodo = taskList.filter((task) => task.done === false);
+    const idTasksTodo = tasksTodo.map((task) => task.id);
+
+    const divsDone = []
+    const divsTodo = []
+
+    for (let div of itemsDiv) {
+        
+        const idDiv = div.id.replace("item-", "");
+
+        if (idTasksDone.includes(idDiv)) {
+            divsDone.push(div);
+        }
+
+        if (idTasksTodo.includes(idDiv)) {
+            divsTodo.push(div);
+        }
+    }
+
+    if (radioDone.checked === true) {
+        for (let item of divsTodo) {
+            item.classList.add("hidden");
+        }
+
+        for (let item of divsDone) {
+            item.classList.remove("hidden");
+        }
+    }
+
+    if (radioTodo.checked === true) {
+        for (let item of divsTodo) {
+            item.classList.remove("hidden");
+        }
+
+        for (let item of divsDone) {
+            item.classList.add("hidden");
+        }
+    }
+    
+    if (radioAll.checked === true) {
+        for (let item of divsTodo) {
+            item.classList.remove("hidden");
+        }
+
+        for (let item of divsDone) {
+            item.classList.remove("hidden");
+        }
+    }
+
+    feedback()
+
+}
+
+function feedback() {
+    const tasksLine = document.querySelectorAll('div[class="task-line"]');
+    const emptyResult = document.querySelector("#empty-results");
+    
+   // Array tem algo e lista vazia (UI)
+    if (isEmpty(tasksLine) && isEmpty(taskList) === false) {
+        emptyResult.classList.remove("hidden");
+        hideEmptyState();
+    } 
+    // Array vazio e lista vazia (UI)
+    else if (isEmpty(tasksLine) && isEmpty(taskList) === true) {
+        emptyResult.classList.add("hidden");
+        showEmptyState();
+
+    }
+    else {
+        emptyResult.classList.add("hidden");
+        hideEmptyState();
+    }
+}
+
+// Filtros
+document.addEventListener("change", (event) => {
+    if (event.target.matches('input[type="radio"]')) {
+        filterList()
+    }
+})
+
+
+// Edição
+document.addEventListener("click", (event) => {
+    // Pegar todos os botões deletar da página
+    if (event.target.matches('button[aria-label="edit"]')) {
+        
+        // Identifica tarefa equivalente
+        const button = event.target;
+        const idButton = button.id.replace("edit-", "");
+        const task = taskList.find((task) => task.id == idButton);
+        
+        const input = document.querySelector(`input[type="checkbox"][id="${idButton}"]`);
+        const content = document.querySelector(`label[for="${idButton}"]`)
+        input.type = "text";
+        content.classList.add("hidden");
+        input.value = content.textContent;
+        
+        
+        const save = document.querySelector(`button[id="save-${idButton}"]`);
+        const cancel = document.querySelector(`button[id="cancel-${idButton}"]`);
+        const edit = document.querySelector(`button[id="edit-${idButton}"]`);
+        const del = document.querySelector(`button[id="del-${idButton}"]`);
+        
+        save.classList.remove("hidden");
+        cancel.classList.remove("hidden");
+        edit.classList.add("hidden");
+        del.classList.add("hidden");
+        
+    
+
+        save.addEventListener("click", (event) => {
+            
+            task.description = input.value;
+            
+            
+            input.type = "checkbox";
+            content.textContent = input.value;
+            content.classList.remove("hidden");
+            
+            
+            save.classList.add("hidden");
+            cancel.classList.add("hidden");
+            edit.classList.remove("hidden");
+            del.classList.remove("hidden");
+            
+            console.log("After:", taskList);
+            console.log("input:", input)
+
+        })
+
+        cancel.addEventListener("click", (event) => {
+            task.description = task.description;
+            
+            input.type = "checkbox";
+            content.classList.remove("hidden");
+
+            save.classList.add("hidden");
+            cancel.classList.add("hidden");
+            edit.classList.remove("hidden");
+            del.classList.remove("hidden");
+
+            console.log("After:", taskList);
+        })
+        
+        updateOverview();
+        isEmptyState()
+        filterList()
     }
 })
